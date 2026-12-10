@@ -1,0 +1,404 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../models/deck.dart';
+import '../providers/catalog_providers.dart';
+import '../utils/text_utils.dart';
+import '../widgets/async_states.dart';
+import '../widgets/html_content.dart';
+import '../widgets/network_art.dart';
+import 'card_detail_page.dart';
+
+class DeckDetailPage extends ConsumerWidget {
+  final int deckId;
+  final DeckModel? initialDeck;
+
+  const DeckDetailPage({
+    super.key,
+    required this.deckId,
+    this.initialDeck,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final deckAsync = ref.watch(deckDetailProvider(deckId));
+
+    return Scaffold(
+      backgroundColor: const Color(0xFF0D0D11),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF0D0D11),
+        elevation: 0,
+        foregroundColor: Colors.white,
+        title: const Text(
+          'DECK DETAIL',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1,
+          ),
+        ),
+      ),
+      body: deckAsync.when(
+        loading: () => initialDeck != null
+            ? _DeckBody(deck: initialDeck!, refreshing: true)
+            : const LoadingBlock(height: 320, label: 'MEMUAT DECK...'),
+        error: (error, _) => Padding(
+          padding: const EdgeInsets.all(16),
+          child: ErrorStateCard(
+            error: error,
+            onRetry: () => ref.invalidate(deckDetailProvider(deckId)),
+          ),
+        ),
+        data: (deck) {
+          final data = deck ?? initialDeck;
+          if (data == null) {
+            return const Padding(
+              padding: EdgeInsets.all(16),
+              child: EmptyListState(
+                icon: Icons.style_outlined,
+                title: 'DECK UNAVAILABLE',
+                description:
+                    'Deck tidak ditemukan atau sedang tidak aktif dipublikasikan.',
+              ),
+            );
+          }
+          return _DeckBody(deck: data);
+        },
+      ),
+    );
+  }
+}
+
+class _DeckBody extends StatelessWidget {
+  final DeckModel deck;
+  final bool refreshing;
+
+  const _DeckBody({required this.deck, this.refreshing = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final roles = [
+      DeckCardRole.main,
+      DeckCardRole.extra,
+      DeckCardRole.side,
+    ].where((role) => deck.entriesFor(role).isNotEmpty);
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+      physics: const BouncingScrollPhysics(),
+      children: [
+        if (refreshing)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 10),
+            child: LinearProgressIndicator(
+              minHeight: 2,
+              color: Color(0xFFE52E3D),
+              backgroundColor: Color(0xFF1B1B24),
+            ),
+          ),
+        if (deck.archetype != null)
+          Text(
+            deck.archetype!.name.toUpperCase(),
+            style: const TextStyle(
+              color: Color(0xFFE52E3D),
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.8,
+            ),
+          ),
+        const SizedBox(height: 6),
+        Text(
+          deck.name,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+            height: 1.25,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _InfoChip(
+              label: '${deck.computedGenesysPoints} GP',
+              highlight: true,
+            ),
+            _InfoChip(label: deck.difficultyLabel),
+            _InfoChip(
+              label: '${deck.cardCount > 0 ? deck.cardCount : '—'} cards',
+            ),
+          ],
+        ),
+        if (deck.tournamentName != null ||
+            deck.author != null ||
+            deck.eventDate != null) ...[
+          const SizedBox(height: 18),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: const Color(0xFF14141A),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: const Color(0xFF22222B)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (deck.tournamentName != null)
+                  _MetaRow(
+                    icon: Icons.emoji_events_outlined,
+                    label: deck.placement == null
+                        ? deck.tournamentName!
+                        : '${deck.tournamentName!} • ${deck.placement}',
+                  ),
+                if (deck.author != null)
+                  _MetaRow(
+                    icon: Icons.person_outline,
+                    label: 'Author: ${deck.author}',
+                  ),
+                if (deck.eventDate != null)
+                  _MetaRow(
+                    icon: Icons.calendar_today_outlined,
+                    label: formatDate(deck.eventDate),
+                  ),
+                if (deck.source != null)
+                  _MetaRow(
+                    icon: Icons.link,
+                    label: deck.source!,
+                  ),
+              ],
+            ),
+          ),
+        ],
+        if (deck.description != null && deck.description!.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          HtmlContent(
+            html: deck.description,
+            style: const TextStyle(
+              color: Color(0xFFB7B7C2),
+              fontSize: 13,
+              height: 1.55,
+            ),
+          ),
+        ],
+        const SizedBox(height: 22),
+        if (deck.deckCards.isEmpty)
+          const EmptyListState(
+            icon: Icons.inventory_2_outlined,
+            title: 'DECK LIST KOSONG',
+            description: 'Deck ini belum memiliki daftar kartu.',
+          )
+        else
+          ...roles.map((role) {
+            final entries = deck.entriesFor(role);
+            final count =
+                entries.fold<int>(0, (sum, entry) => sum + entry.quantity);
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 3.5,
+                        height: 14,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE52E3D),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        role.label.toUpperCase(),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.7,
+                        ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        '$count cards',
+                        style: const TextStyle(
+                          color: Color(0xFF757582),
+                          fontSize: 10,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                ...entries.map((entry) => _CardRow(entry: entry)),
+                const SizedBox(height: 18),
+              ],
+            );
+          }),
+      ],
+    );
+  }
+}
+
+class _CardRow extends StatelessWidget {
+  final DeckCardEntry entry;
+
+  const _CardRow({required this.entry});
+
+  @override
+  Widget build(BuildContext context) {
+    final card = entry.card;
+    if (card == null) return const SizedBox.shrink();
+
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => CardDetailPage(cardId: card.id, initialCard: card),
+        ),
+      ),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(
+          color: const Color(0xFF14141A),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: const Color(0xFF22222B)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 48,
+              decoration: BoxDecoration(
+                color: const Color(0xFF0D0D11),
+                borderRadius: BorderRadius.circular(3),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(3),
+                child: NetworkArt(
+                  url: card.imageLink,
+                  iconSize: 12,
+                  showLabel: false,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Container(
+              width: 26,
+              alignment: Alignment.center,
+              child: Text(
+                'x${entry.quantity}',
+                style: const TextStyle(
+                  color: Color(0xFFE52E3D),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    card.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    card.type,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFF757582),
+                      fontSize: 9,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              '${card.genesysPoints} GP',
+              style: TextStyle(
+                color: card.genesysPoints > 0
+                    ? const Color(0xFFFFC107)
+                    : const Color(0xFF6E6E7A),
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _InfoChip extends StatelessWidget {
+  final String label;
+  final bool highlight;
+
+  const _InfoChip({required this.label, this.highlight = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: highlight ? const Color(0xFF3B2A08) : const Color(0xFF1F1F28),
+        borderRadius: BorderRadius.circular(4),
+        border: highlight
+            ? Border.all(color: const Color(0xFFB88A14).withValues(alpha: 0.5))
+            : null,
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color:
+              highlight ? const Color(0xFFFFC107) : const Color(0xFFB0B0BD),
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+
+class _MetaRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+
+  const _MetaRow({required this.icon, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: const Color(0xFF6E6E7A), size: 14),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                color: Color(0xFFB0B0BD),
+                fontSize: 12,
+                height: 1.35,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

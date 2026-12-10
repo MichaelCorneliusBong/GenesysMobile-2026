@@ -1,0 +1,130 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../models/article.dart';
+import '../providers/catalog_providers.dart';
+import '../utils/text_utils.dart';
+import '../widgets/async_states.dart';
+import '../widgets/html_content.dart';
+import '../widgets/network_art.dart';
+
+class ArticleDetailPage extends ConsumerWidget {
+  final String slug;
+  final ArticleModel? initialArticle;
+
+  const ArticleDetailPage({
+    super.key,
+    required this.slug,
+    this.initialArticle,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final articleAsync = ref.watch(articleDetailProvider(slug));
+
+    return Scaffold(
+      backgroundColor: const Color(0xFF0D0D11),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF0D0D11),
+        elevation: 0,
+        foregroundColor: Colors.white,
+        title: const Text(
+          'ARTICLE',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1,
+          ),
+        ),
+      ),
+      body: articleAsync.when(
+        loading: () => initialArticle != null
+            ? _ArticleBody(article: initialArticle!)
+            : const LoadingBlock(height: 320, label: 'MEMUAT ARTIKEL...'),
+        error: (error, _) => Padding(
+          padding: const EdgeInsets.all(16),
+          child: ErrorStateCard(
+            error: error,
+            onRetry: () => ref.invalidate(articleDetailProvider(slug)),
+          ),
+        ),
+        data: (article) {
+          final data = article ?? initialArticle;
+          if (data == null) {
+            return const Padding(
+              padding: EdgeInsets.all(16),
+              child: EmptyListState(
+                icon: Icons.article_outlined,
+                title: 'ARTICLE UNAVAILABLE',
+                description:
+                    'Artikel tidak ditemukan atau belum dipublikasikan.',
+              ),
+            );
+          }
+          return _ArticleBody(article: data);
+        },
+      ),
+    );
+  }
+}
+
+class _ArticleBody extends StatelessWidget {
+  final ArticleModel article;
+
+  const _ArticleBody({required this.article});
+
+  @override
+  Widget build(BuildContext context) {
+    final image = article.imageLink;
+    final content = article.content;
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+      physics: const BouncingScrollPhysics(),
+      children: [
+        if (image != null) ...[
+          Container(
+            height: 170,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: const Color(0xFF22222B)),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: NetworkArt(url: image, iconSize: 30),
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
+        Text(
+          article.title,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 24,
+            fontWeight: FontWeight.bold,
+            height: 1.25,
+          ),
+        ),
+        if (content != null) ...[
+          const SizedBox(height: 10),
+          Text(
+            readingTime(content),
+            style: const TextStyle(
+              color: Color(0xFF6E6E7A),
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.4,
+            ),
+          ),
+        ],
+        const SizedBox(height: 18),
+        const Divider(color: Color(0xFF22222B), height: 1),
+        const SizedBox(height: 18),
+        if (content == null)
+          const LoadingBlock(height: 120, label: 'MEMUAT KONTEN...')
+        else
+          HtmlContent(html: content),
+      ],
+    );
+  }
+}

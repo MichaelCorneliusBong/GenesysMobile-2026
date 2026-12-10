@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'pages/bookmarks_page.dart';
 import 'pages/login_page.dart';
 import 'pages/profile_page.dart';
@@ -7,7 +8,7 @@ import 'pages/register_page.dart';
 import 'pages/shell_page.dart';
 
 void main() {
-  runApp(const GenesysMetaApp());
+  runApp(const ProviderScope(child: GenesysMetaApp()));
 }
 
 class GenesysMetaApp extends StatelessWidget {

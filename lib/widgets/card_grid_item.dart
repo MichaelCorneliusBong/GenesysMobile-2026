@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import '../models/card_item.dart';
+
+import '../models/card.dart';
+import 'network_art.dart';
 
 class CardGridItem extends StatelessWidget {
-  final CardItem card;
+  final CardModel card;
   final VoidCallback? onTap;
 
   const CardGridItem({
@@ -13,7 +15,7 @@ class CardGridItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool hasGp = card.gpPoints > 0;
+    final bool hasGp = card.genesysPoints > 0;
 
     return Container(
       decoration: BoxDecoration(
@@ -27,66 +29,88 @@ class CardGridItem extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: onTap ??
-              () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('Card (${card.gpPoints} GP) Selected'),
-                    duration: const Duration(seconds: 1),
-                  ),
-                );
-              },
+          onTap: onTap,
           borderRadius: BorderRadius.circular(8),
-          child: Stack(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+              Expanded(
+                child: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Icon(
-                      Icons.hide_image_outlined,
-                      color: Color(0xFF42424D),
-                      size: 28,
+                    ClipRRect(
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(8),
+                        topRight: Radius.circular(8),
+                      ),
+                      child: NetworkArt(
+                        url: card.imageLink,
+                        fit: BoxFit.cover,
+                        iconSize: 26,
+                      ),
                     ),
-                    SizedBox(height: 6),
-                    Text(
-                      'NO IMAGE',
-                      style: TextStyle(
-                        color: Color(0xFF42424D),
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.8,
+                    Positioned(
+                      top: 8,
+                      left: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: hasGp
+                              ? const Color(0xFF3B2A08)
+                              : const Color(0xFF1F1F28),
+                          borderRadius: BorderRadius.circular(4),
+                          border: hasGp
+                              ? Border.all(
+                                  color: const Color(0xFFB88A14)
+                                      .withValues(alpha: 0.5),
+                                )
+                              : null,
+                        ),
+                        child: Text(
+                          '${card.genesysPoints} GP',
+                          style: TextStyle(
+                            color: hasGp
+                                ? const Color(0xFFFFC107)
+                                : const Color(0xFF8E8E9A),
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              Positioned(
-                top: 8,
-                left: 8,
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  decoration: BoxDecoration(
-                    color: hasGp
-                        ? const Color(0xFF3B2A08)
-                        : const Color(0xFF1F1F28),
-                    borderRadius: BorderRadius.circular(4),
-                    border: hasGp
-                        ? Border.all(
-                            color: const Color(0xFFB88A14).withValues(alpha: 0.5))
-                        : null,
-                  ),
-                  child: Text(
-                    '${card.gpPoints} GP',
-                    style: TextStyle(
-                      color: hasGp
-                          ? const Color(0xFFFFC107)
-                          : const Color(0xFF8E8E9A),
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      card.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        height: 1.25,
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 3),
+                    Text(
+                      card.type,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF757582),
+                        fontSize: 10,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
