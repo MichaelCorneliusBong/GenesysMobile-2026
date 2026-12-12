@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/card.dart';
 import 'network_art.dart';
+import '../theme/app_theme.dart';
 
 class CardGridItem extends StatelessWidget {
   final CardModel card;
@@ -19,10 +20,10 @@ class CardGridItem extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF14141A),
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: const Color(0xFF22222B),
+          color: context.colors.border,
           width: 1,
         ),
       ),
@@ -59,12 +60,12 @@ class CardGridItem extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: hasGp
-                              ? const Color(0xFF3B2A08)
-                              : const Color(0xFF1F1F28),
+                              ? context.colors.goldSurface
+                              : context.colors.chip,
                           borderRadius: BorderRadius.circular(4),
                           border: hasGp
                               ? Border.all(
-                                  color: const Color(0xFFB88A14)
+                                  color: context.colors.goldBorder
                                       .withValues(alpha: 0.5),
                                 )
                               : null,
@@ -73,8 +74,8 @@ class CardGridItem extends StatelessWidget {
                           '${card.genesysPoints} GP',
                           style: TextStyle(
                             color: hasGp
-                                ? const Color(0xFFFFC107)
-                                : const Color(0xFF8E8E9A),
+                                ? context.colors.gold
+                                : context.colors.textMuted,
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                           ),
@@ -93,8 +94,8 @@ class CardGridItem extends StatelessWidget {
                       card.name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
+                      style: TextStyle(
+                        color: context.colors.text,
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                         height: 1.25,
@@ -105,8 +106,8 @@ class CardGridItem extends StatelessWidget {
                       card.type,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFF757582),
+                      style: TextStyle(
+                        color: context.colors.textMuted,
                         fontSize: 10,
                       ),
                     ),

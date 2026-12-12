@@ -8,6 +8,7 @@ import '../widgets/async_states.dart';
 import '../widgets/header_section.dart';
 import '../widgets/section_badge.dart';
 import 'archetype_detail_page.dart';
+import '../theme/app_theme.dart';
 
 class DecksPage extends ConsumerStatefulWidget {
   const DecksPage({super.key});
@@ -39,11 +40,11 @@ class _DecksPageState extends ConsumerState<DecksPage> {
     final archetypesAsync = ref.watch(archetypesProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D11),
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: RefreshIndicator(
-          color: const Color(0xFFE52E3D),
-          backgroundColor: const Color(0xFF14141A),
+          color: context.colors.accent,
+          backgroundColor: context.colors.surface,
           onRefresh: () async {
             ref.invalidate(archetypesProvider);
             await ref.read(archetypesProvider.future);
@@ -58,19 +59,19 @@ class _DecksPageState extends ConsumerState<DecksPage> {
               const SizedBox(height: 20),
               const SectionBadge(label: 'DECK DATABASE'),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'Browse Archetypes',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: context.colors.text,
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Explore every supported archetype in the Genesys Format. Each archetype contains tournament-ready deck variants, player submissions, and optimized deck builds.',
                 style: TextStyle(
-                  color: Color(0xFF9E9EA8),
+                  color: context.colors.textMuted,
                   fontSize: 13,
                   height: 1.4,
                 ),
@@ -79,31 +80,31 @@ class _DecksPageState extends ConsumerState<DecksPage> {
               TextField(
                 controller: _searchController,
                 onChanged: (value) => setState(() => _query = value),
-                style: const TextStyle(color: Colors.white, fontSize: 14),
+                style: TextStyle(color: context.colors.text, fontSize: 14),
                 decoration: InputDecoration(
                   hintText: 'Filter archetypes...',
-                  hintStyle: const TextStyle(
-                    color: Color(0xFF5A5A66),
+                  hintStyle: TextStyle(
+                    color: context.colors.textFaint,
                     fontSize: 14,
                   ),
-                  prefixIcon: const Icon(
+                  prefixIcon: Icon(
                     Icons.search,
-                    color: Color(0xFF6E6E7A),
+                    color: context.colors.textFaint,
                     size: 18,
                   ),
                   filled: true,
-                  fillColor: const Color(0xFF14141A),
+                  fillColor: context.colors.surface,
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 12,
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(6),
-                    borderSide: const BorderSide(color: Color(0xFF22222B)),
+                    borderSide: BorderSide(color: context.colors.border),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(6),
-                    borderSide: const BorderSide(color: Color(0xFFE52E3D)),
+                    borderSide: BorderSide(color: context.colors.accent),
                   ),
                 ),
               ),
@@ -132,8 +133,8 @@ class _DecksPageState extends ConsumerState<DecksPage> {
                     children: [
                       Text(
                         '${filtered.length} archetypes',
-                        style: const TextStyle(
-                          color: Color(0xFF757582),
+                        style: TextStyle(
+                          color: context.colors.textMuted,
                           fontSize: 11,
                         ),
                       ),

@@ -12,6 +12,7 @@ import '../widgets/async_states.dart';
 import '../widgets/html_content.dart';
 import '../widgets/network_art.dart';
 import 'card_detail_page.dart';
+import '../theme/app_theme.dart';
 
 class DeckDetailPage extends ConsumerStatefulWidget {
   final int deckId;
@@ -90,11 +91,11 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
     final deckAsync = ref.watch(deckDetailProvider(widget.deckId));
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D11),
+      backgroundColor: context.colors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0D0D11),
+        backgroundColor: context.colors.background,
         elevation: 0,
-        foregroundColor: Colors.white,
+        foregroundColor: context.colors.text,
         title: const Text(
           'DECK DETAIL',
           style: TextStyle(
@@ -108,12 +109,12 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
             onPressed: _bookmarkBusy ? null : _toggleBookmark,
             tooltip: _bookmarked ? 'Hapus bookmark' : 'Simpan deck',
             icon: _bookmarkBusy
-                ? const SizedBox(
+                ? SizedBox(
                     width: 18,
                     height: 18,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Color(0xFFE52E3D),
+                      color: context.colors.accent,
                     ),
                   )
                 : Icon(
@@ -121,8 +122,8 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
                         ? Icons.bookmark
                         : Icons.bookmark_outline,
                     color: _bookmarked
-                        ? const Color(0xFFE52E3D)
-                        : Colors.white,
+                        ? context.colors.accent
+                        : context.colors.text,
                   ),
           ),
         ],
@@ -177,19 +178,19 @@ class _DeckBody extends StatelessWidget {
       physics: const BouncingScrollPhysics(),
       children: [
         if (refreshing)
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(bottom: 10),
             child: LinearProgressIndicator(
               minHeight: 2,
-              color: Color(0xFFE52E3D),
-              backgroundColor: Color(0xFF1B1B24),
+              color: context.colors.accent,
+              backgroundColor: context.colors.surfaceAlt,
             ),
           ),
         if (deck.archetype != null)
           Text(
             deck.archetype!.name.toUpperCase(),
-            style: const TextStyle(
-              color: Color(0xFFE52E3D),
+            style: TextStyle(
+              color: context.colors.accent,
               fontSize: 10,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.8,
@@ -198,8 +199,8 @@ class _DeckBody extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           deck.name,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: context.colors.text,
             fontSize: 22,
             fontWeight: FontWeight.bold,
             height: 1.25,
@@ -228,9 +229,9 @@ class _DeckBody extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: const Color(0xFF14141A),
+              color: context.colors.surface,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFF22222B)),
+              border: Border.all(color: context.colors.border),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,8 +266,8 @@ class _DeckBody extends StatelessWidget {
           const SizedBox(height: 16),
           HtmlContent(
             html: deck.description,
-            style: const TextStyle(
-              color: Color(0xFFB7B7C2),
+            style: TextStyle(
+              color: context.colors.textSoft,
               fontSize: 13,
               height: 1.55,
             ),
@@ -295,15 +296,15 @@ class _DeckBody extends StatelessWidget {
                         width: 3.5,
                         height: 14,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE52E3D),
+                          color: context.colors.accent,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Text(
                         role.label.toUpperCase(),
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: context.colors.text,
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 0.7,
@@ -312,8 +313,8 @@ class _DeckBody extends StatelessWidget {
                       const Spacer(),
                       Text(
                         '$count cards',
-                        style: const TextStyle(
-                          color: Color(0xFF757582),
+                        style: TextStyle(
+                          color: context.colors.textMuted,
                           fontSize: 10,
                         ),
                       ),
@@ -351,9 +352,9 @@ class _CardRow extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 6),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
-          color: const Color(0xFF14141A),
+          color: context.colors.surface,
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: const Color(0xFF22222B)),
+          border: Border.all(color: context.colors.border),
         ),
         child: Row(
           children: [
@@ -361,7 +362,7 @@ class _CardRow extends StatelessWidget {
               width: 34,
               height: 48,
               decoration: BoxDecoration(
-                color: const Color(0xFF0D0D11),
+                color: context.colors.background,
                 borderRadius: BorderRadius.circular(3),
               ),
               child: ClipRRect(
@@ -379,8 +380,8 @@ class _CardRow extends StatelessWidget {
               alignment: Alignment.center,
               child: Text(
                 'x${entry.quantity}',
-                style: const TextStyle(
-                  color: Color(0xFFE52E3D),
+                style: TextStyle(
+                  color: context.colors.accent,
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
                 ),
@@ -394,8 +395,8 @@ class _CardRow extends StatelessWidget {
                     card.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: context.colors.text,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
@@ -405,8 +406,8 @@ class _CardRow extends StatelessWidget {
                     card.type,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFF757582),
+                    style: TextStyle(
+                      color: context.colors.textMuted,
                       fontSize: 9,
                     ),
                   ),
@@ -418,8 +419,8 @@ class _CardRow extends StatelessWidget {
               '${card.genesysPoints} GP',
               style: TextStyle(
                 color: card.genesysPoints > 0
-                    ? const Color(0xFFFFC107)
-                    : const Color(0xFF6E6E7A),
+                    ? context.colors.gold
+                    : context.colors.textFaint,
                 fontSize: 10,
                 fontWeight: FontWeight.bold,
               ),
@@ -442,17 +443,17 @@ class _InfoChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: highlight ? const Color(0xFF3B2A08) : const Color(0xFF1F1F28),
+        color: highlight ? context.colors.goldSurface : context.colors.chip,
         borderRadius: BorderRadius.circular(4),
         border: highlight
-            ? Border.all(color: const Color(0xFFB88A14).withValues(alpha: 0.5))
+            ? Border.all(color: context.colors.goldBorder.withValues(alpha: 0.5))
             : null,
       ),
       child: Text(
         label,
         style: TextStyle(
           color:
-              highlight ? const Color(0xFFFFC107) : const Color(0xFFB0B0BD),
+              highlight ? context.colors.gold : context.colors.textSoft,
           fontSize: 10,
           fontWeight: FontWeight.w700,
         ),
@@ -474,13 +475,13 @@ class _MetaRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: const Color(0xFF6E6E7A), size: 14),
+          Icon(icon, color: context.colors.textFaint, size: 14),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(
-                color: Color(0xFFB0B0BD),
+              style: TextStyle(
+                color: context.colors.textSoft,
                 fontSize: 12,
                 height: 1.35,
               ),

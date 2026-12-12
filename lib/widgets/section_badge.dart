@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 class SectionBadge extends StatelessWidget {
   final String label;
@@ -17,10 +18,10 @@ class SectionBadge extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: const Color(0xFF421016),
+          color: context.colors.accentSurface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: const Color(0xFF8B1D28),
+            color: context.colors.accentBorder,
             width: 1,
           ),
         ),
@@ -31,8 +32,8 @@ class SectionBadge extends StatelessWidget {
               Container(
                 width: 6,
                 height: 6,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFE52E3D),
+                decoration: BoxDecoration(
+                  color: context.colors.accent,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -40,8 +41,8 @@ class SectionBadge extends StatelessWidget {
             ],
             Text(
               label,
-              style: const TextStyle(
-                color: Color(0xFFE52E3D),
+              style: TextStyle(
+                color: context.colors.accent,
                 fontSize: 10,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 0.5,

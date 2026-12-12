@@ -3,6 +3,7 @@ import '../data/auth_repository.dart';
 import '../widgets/custom_input_field.dart';
 import 'otp_page.dart';
 import '../widgets/header_section.dart';
+import '../theme/app_theme.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -69,11 +70,11 @@ class _RegisterPageState extends State<RegisterPage> {
     if (!_formKey.currentState!.validate()) return;
     if (_captchaQuestion == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
             'Security verification is not ready. Please retry.',
           ),
-          backgroundColor: Color(0xFF1B1B24),
+          backgroundColor: context.colors.surfaceAlt,
         ),
       );
       return;
@@ -97,7 +98,7 @@ class _RegisterPageState extends State<RegisterPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Registration Successful! Welcome, $name.'),
-          backgroundColor: const Color(0xFF1B1B24),
+          backgroundColor: context.colors.surfaceAlt,
           duration: const Duration(seconds: 2),
         ),
       );
@@ -113,7 +114,7 @@ class _RegisterPageState extends State<RegisterPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Registration Successful! Welcome, $name.'),
-            backgroundColor: const Color(0xFF1B1B24),
+            backgroundColor: context.colors.surfaceAlt,
             duration: const Duration(seconds: 2),
           ),
         );
@@ -125,7 +126,7 @@ class _RegisterPageState extends State<RegisterPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(error.message),
-          backgroundColor: const Color(0xFF1B1B24),
+          backgroundColor: context.colors.surfaceAlt,
         ),
       );
       await _loadChallenge();
@@ -137,7 +138,7 @@ class _RegisterPageState extends State<RegisterPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D11),
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -145,20 +146,20 @@ class _RegisterPageState extends State<RegisterPage> {
           children: [
             const HeaderSection(),
             const SizedBox(height: 24),
-            const Text(
+            Text(
               'CREATE ACCOUNT',
               style: TextStyle(
-                color: Colors.white,
+                color: context.colors.text,
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 0.5,
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Join the GenesysMeta community.',
               style: TextStyle(
-                color: Color(0xFF9E9EA8),
+                color: context.colors.textMuted,
                 fontSize: 13,
               ),
             ),
@@ -231,9 +232,9 @@ class _RegisterPageState extends State<RegisterPage> {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF14141A),
+                      color: context.colors.surface,
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: const Color(0xFF22222B)),
+                      border: Border.all(color: context.colors.border),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -241,15 +242,15 @@ class _RegisterPageState extends State<RegisterPage> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Row(
+                            Row(
                               children: [
                                 Icon(Icons.check_box_outlined,
-                                    color: Color(0xFFE52E3D), size: 16),
+                                    color: context.colors.accent, size: 16),
                                 SizedBox(width: 6),
                                 Text(
                                   'SECURITY CHECK',
                                   style: TextStyle(
-                                    color: Colors.white,
+                                    color: context.colors.text,
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -257,18 +258,18 @@ class _RegisterPageState extends State<RegisterPage> {
                               ],
                             ),
                             _challengeLoading
-                                ? const SizedBox(
+                                ? SizedBox(
                                     width: 14,
                                     height: 14,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      color: Color(0xFFFFC107),
+                                      color: context.colors.gold,
                                     ),
                                   )
                                 : Text(
                                     'HUMAN VERIFICATION',
                                     style: TextStyle(
-                                      color: const Color(0xFFFFC107)
+                                      color: context.colors.gold
                                           .withValues(alpha: 0.9),
                                       fontSize: 9,
                                       fontWeight: FontWeight.bold,
@@ -282,17 +283,17 @@ class _RegisterPageState extends State<RegisterPage> {
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.error_outline,
-                                color: Color(0xFFE52E3D),
+                                color: context.colors.accent,
                                 size: 16,
                               ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                   _challengeError!,
-                                  style: const TextStyle(
-                                    color: Color(0xFFF3A0A8),
+                                  style: TextStyle(
+                                    color: context.colors.accentSoft,
                                     fontSize: 12,
                                     height: 1.4,
                                   ),
@@ -306,7 +307,7 @@ class _RegisterPageState extends State<RegisterPage> {
                             icon: const Icon(Icons.refresh, size: 14),
                             label: const Text('Retry verification'),
                             style: TextButton.styleFrom(
-                              foregroundColor: const Color(0xFFE52E3D),
+                              foregroundColor: context.colors.accent,
                               textStyle: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
@@ -322,22 +323,22 @@ class _RegisterPageState extends State<RegisterPage> {
                                   vertical: 10,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF1F1F28),
+                                  color: context.colors.chip,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
                                 child: _challengeLoading
-                                    ? const SizedBox(
+                                    ? SizedBox(
                                         width: 16,
                                         height: 16,
                                         child: CircularProgressIndicator(
                                           strokeWidth: 2,
-                                          color: Color(0xFFE52E3D),
+                                          color: context.colors.accent,
                                         ),
                                       )
                                     : Text(
                                         _captchaQuestion ?? '—',
-                                        style: const TextStyle(
-                                          color: Colors.white,
+                                        style: TextStyle(
+                                          color: context.colors.text,
                                           fontWeight: FontWeight.bold,
                                           fontSize: 14,
                                         ),
@@ -349,8 +350,8 @@ class _RegisterPageState extends State<RegisterPage> {
                                   controller: _captchaController,
                                   keyboardType: TextInputType.number,
                                   enabled: !_challengeLoading,
-                                  style: const TextStyle(
-                                    color: Colors.white,
+                                  style: TextStyle(
+                                    color: context.colors.text,
                                     fontSize: 14,
                                   ),
                                   validator: (val) {
@@ -361,12 +362,12 @@ class _RegisterPageState extends State<RegisterPage> {
                                   },
                                   decoration: InputDecoration(
                                     hintText: 'Your answer',
-                                    hintStyle: const TextStyle(
-                                      color: Color(0xFF5A5A66),
+                                    hintStyle: TextStyle(
+                                      color: context.colors.textFaint,
                                       fontSize: 13,
                                     ),
                                     filled: true,
-                                    fillColor: const Color(0xFF191921),
+                                    fillColor: context.colors.surfaceAlt,
                                     contentPadding:
                                         const EdgeInsets.symmetric(
                                       horizontal: 12,
@@ -374,14 +375,14 @@ class _RegisterPageState extends State<RegisterPage> {
                                     ),
                                     enabledBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(4),
-                                      borderSide: const BorderSide(
-                                        color: Color(0xFF2B2B38),
+                                      borderSide: BorderSide(
+                                        color: context.colors.borderStrong,
                                       ),
                                     ),
                                     focusedBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(4),
-                                      borderSide: const BorderSide(
-                                        color: Color(0xFFE52E3D),
+                                      borderSide: BorderSide(
+                                        color: context.colors.accent,
                                       ),
                                     ),
                                   ),
@@ -399,16 +400,16 @@ class _RegisterPageState extends State<RegisterPage> {
                     child: ElevatedButton(
                       onPressed: _isSubmitting ? null : _submitRegister,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFE52E3D),
+                        backgroundColor: context.colors.accent,
                         foregroundColor: Colors.white,
-                        disabledBackgroundColor: const Color(0xFF5C1B23),
+                        disabledBackgroundColor: context.colors.accentDeep,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(6),
                         ),
                       ),
                       child: _isSubmitting
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(
@@ -437,10 +438,10 @@ class _RegisterPageState extends State<RegisterPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text(
+                      Text(
                         'Already have an account? ',
                         style: TextStyle(
-                          color: Color(0xFF8E8E9A),
+                          color: context.colors.textMuted,
                           fontSize: 13,
                         ),
                       ),
@@ -448,10 +449,10 @@ class _RegisterPageState extends State<RegisterPage> {
                         onTap: () {
                           Navigator.pushReplacementNamed(context, '/login');
                         },
-                        child: const Text(
+                        child: Text(
                           'LOGIN',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: context.colors.text,
                             fontWeight: FontWeight.bold,
                             fontSize: 13,
                           ),

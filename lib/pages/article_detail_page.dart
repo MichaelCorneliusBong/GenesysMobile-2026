@@ -7,6 +7,7 @@ import '../utils/text_utils.dart';
 import '../widgets/async_states.dart';
 import '../widgets/html_content.dart';
 import '../widgets/network_art.dart';
+import '../theme/app_theme.dart';
 
 class ArticleDetailPage extends ConsumerWidget {
   final String slug;
@@ -23,11 +24,11 @@ class ArticleDetailPage extends ConsumerWidget {
     final articleAsync = ref.watch(articleDetailProvider(slug));
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D11),
+      backgroundColor: context.colors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0D0D11),
+        backgroundColor: context.colors.background,
         elevation: 0,
-        foregroundColor: Colors.white,
+        foregroundColor: context.colors.text,
         title: const Text(
           'ARTICLE',
           style: TextStyle(
@@ -87,7 +88,7 @@ class _ArticleBody extends StatelessWidget {
             height: 170,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFF22222B)),
+              border: Border.all(color: context.colors.border),
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
@@ -98,8 +99,8 @@ class _ArticleBody extends StatelessWidget {
         ],
         Text(
           article.title,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: context.colors.text,
             fontSize: 24,
             fontWeight: FontWeight.bold,
             height: 1.25,
@@ -109,8 +110,8 @@ class _ArticleBody extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             readingTime(content),
-            style: const TextStyle(
-              color: Color(0xFF6E6E7A),
+            style: TextStyle(
+              color: context.colors.textFaint,
               fontSize: 10,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.4,
@@ -118,7 +119,7 @@ class _ArticleBody extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 18),
-        const Divider(color: Color(0xFF22222B), height: 1),
+        Divider(color: context.colors.border, height: 1),
         const SizedBox(height: 18),
         if (content == null)
           const LoadingBlock(height: 120, label: 'MEMUAT KONTEN...')

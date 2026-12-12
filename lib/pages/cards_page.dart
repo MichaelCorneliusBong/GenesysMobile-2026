@@ -9,6 +9,7 @@ import '../widgets/card_grid_item.dart';
 import '../widgets/header_section.dart';
 import '../widgets/section_badge.dart';
 import 'card_detail_page.dart';
+import '../theme/app_theme.dart';
 
 class CardFilters {
   final String? type;
@@ -158,7 +159,7 @@ class _CardsPageState extends ConsumerState<CardsPage> {
   Future<void> _openFilters(List<CardModel> cards) async {
     final result = await showModalBottomSheet<CardFilters>(
       context: context,
-      backgroundColor: const Color(0xFF14141A),
+      backgroundColor: context.colors.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
@@ -178,7 +179,7 @@ class _CardsPageState extends ConsumerState<CardsPage> {
     final cardsAsync = ref.watch(cardsProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D11),
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -188,19 +189,19 @@ class _CardsPageState extends ConsumerState<CardsPage> {
             const SizedBox(height: 20),
             const SectionBadge(label: 'CARD DATABASE'),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'Search Cards',
               style: TextStyle(
-                color: Colors.white,
+                color: context.colors.text,
                 fontSize: 26,
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Browse every available card in the Genesys format database.',
               style: TextStyle(
-                color: Color(0xFF9E9EA8),
+                color: context.colors.textMuted,
                 fontSize: 13,
                 height: 1.4,
               ),
@@ -210,24 +211,24 @@ class _CardsPageState extends ConsumerState<CardsPage> {
               controller: _searchController,
               onChanged: (value) => setState(() => _query = value),
               textInputAction: TextInputAction.search,
-              style: const TextStyle(color: Colors.white, fontSize: 14),
+              style: TextStyle(color: context.colors.text, fontSize: 14),
               decoration: InputDecoration(
                 hintText: 'Search cards by name, type, or effect...',
-                hintStyle: const TextStyle(
-                  color: Color(0xFF5A5A66),
+                hintStyle: TextStyle(
+                  color: context.colors.textFaint,
                   fontSize: 13,
                 ),
-                prefixIcon: const Icon(
+                prefixIcon: Icon(
                   Icons.search,
-                  color: Color(0xFF6E6E7A),
+                  color: context.colors.textFaint,
                   size: 18,
                 ),
                 suffixIcon: _query.isEmpty
                     ? null
                     : IconButton(
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.close,
-                          color: Color(0xFF6E6E7A),
+                          color: context.colors.textFaint,
                           size: 16,
                         ),
                         onPressed: () {
@@ -236,18 +237,18 @@ class _CardsPageState extends ConsumerState<CardsPage> {
                         },
                       ),
                 filled: true,
-                fillColor: const Color(0xFF14141A),
+                fillColor: context.colors.surface,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 12,
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(6),
-                  borderSide: const BorderSide(color: Color(0xFF22222B)),
+                  borderSide: BorderSide(color: context.colors.border),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(6),
-                  borderSide: const BorderSide(color: Color(0xFFE52E3D)),
+                  borderSide: BorderSide(color: context.colors.accent),
                 ),
               ),
             ),
@@ -268,8 +269,8 @@ class _CardsPageState extends ConsumerState<CardsPage> {
                       children: [
                         Text(
                           'Showing ${filtered.length} of ${cards.length} results',
-                          style: const TextStyle(
-                            color: Color(0xFF8E8E9A),
+                          style: TextStyle(
+                            color: context.colors.textMuted,
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
                           ),
@@ -281,8 +282,8 @@ class _CardsPageState extends ConsumerState<CardsPage> {
                               icon: Icon(
                                 Icons.tune,
                                 color: _filters.activeCount > 0
-                                    ? const Color(0xFFE52E3D)
-                                    : const Color(0xFF8E8E9A),
+                                    ? context.colors.accent
+                                    : context.colors.textMuted,
                                 size: 18,
                               ),
                               onPressed: () => _openFilters(cards),
@@ -293,8 +294,8 @@ class _CardsPageState extends ConsumerState<CardsPage> {
                                 right: 6,
                                 child: Container(
                                   padding: const EdgeInsets.all(3),
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xFFE52E3D),
+                                  decoration: BoxDecoration(
+                                    color: context.colors.accent,
                                     shape: BoxShape.circle,
                                   ),
                                   child: Text(
@@ -322,7 +323,7 @@ class _CardsPageState extends ConsumerState<CardsPage> {
                           icon: const Icon(Icons.clear_all, size: 14),
                           label: const Text('Reset filter'),
                           style: TextButton.styleFrom(
-                            foregroundColor: const Color(0xFF9E9EA8),
+                            foregroundColor: context.colors.textMuted,
                             textStyle: const TextStyle(fontSize: 11),
                             padding: EdgeInsets.zero,
                           ),
@@ -446,10 +447,10 @@ class _CardFilterSheetState extends State<_CardFilterSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Filter Cards',
               style: TextStyle(
-                color: Colors.white,
+                color: context.colors.text,
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
@@ -515,19 +516,19 @@ class _CardFilterSheetState extends State<_CardFilterSheet> {
                     onSelected: (_) => setState(() {
                       _draft = _draft.copyWith(sort: sort);
                     }),
-                    backgroundColor: const Color(0xFF1F1F28),
-                    selectedColor: const Color(0xFF421016),
+                    backgroundColor: context.colors.chip,
+                    selectedColor: context.colors.accentSurface,
                     labelStyle: TextStyle(
                       color: _draft.sort == sort
-                          ? const Color(0xFFE52E3D)
-                          : const Color(0xFFB0B0BD),
+                          ? context.colors.accent
+                          : context.colors.textSoft,
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
                     ),
                     side: BorderSide(
                       color: _draft.sort == sort
-                          ? const Color(0xFF8B1D28)
-                          : const Color(0xFF22222B),
+                          ? context.colors.accentBorder
+                          : context.colors.border,
                     ),
                     showCheckmark: false,
                   ),
@@ -546,8 +547,8 @@ class _CardFilterSheetState extends State<_CardFilterSheet> {
                         _draft = CardFilters(sort: _draft.sort);
                       },
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: const BorderSide(color: Color(0xFF2A2A35)),
+                        foregroundColor: context.colors.text,
+                        side: BorderSide(color: context.colors.borderStrong),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(6),
                         ),
@@ -563,7 +564,7 @@ class _CardFilterSheetState extends State<_CardFilterSheet> {
                     child: ElevatedButton(
                       onPressed: () => Navigator.pop(context, _draft),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFE52E3D),
+                        backgroundColor: context.colors.accent,
                         foregroundColor: Colors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
@@ -605,8 +606,8 @@ class _CardFilterSheetState extends State<_CardFilterSheet> {
       padding: const EdgeInsets.only(top: 14, bottom: 8),
       child: Text(
         text,
-        style: const TextStyle(
-          color: Color(0xFF6E6E7A),
+        style: TextStyle(
+          color: context.colors.textFaint,
           fontSize: 10,
           fontWeight: FontWeight.w800,
           letterSpacing: 0.6,
@@ -637,16 +638,16 @@ class _CardFilterSheetState extends State<_CardFilterSheet> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         decoration: BoxDecoration(
-          color: active ? const Color(0xFF421016) : const Color(0xFF1F1F28),
+          color: active ? context.colors.accentSurface : context.colors.chip,
           borderRadius: BorderRadius.circular(4),
           border: Border.all(
-            color: active ? const Color(0xFF8B1D28) : const Color(0xFF22222B),
+            color: active ? context.colors.accentBorder : context.colors.border,
           ),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: active ? const Color(0xFFE52E3D) : const Color(0xFFB0B0BD),
+            color: active ? context.colors.accent : context.colors.textSoft,
             fontSize: 11,
             fontWeight: FontWeight.w600,
           ),
@@ -667,23 +668,23 @@ class _CardFilterSheetState extends State<_CardFilterSheet> {
       onChanged: (value) {
         setState(() => onChanged(int.tryParse(value)));
       },
-      style: const TextStyle(color: Colors.white, fontSize: 13),
+      style: TextStyle(color: context.colors.text, fontSize: 13),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(color: Color(0xFF5A5A66), fontSize: 12),
+        hintStyle: TextStyle(color: context.colors.textFaint, fontSize: 12),
         filled: true,
-        fillColor: const Color(0xFF1F1F28),
+        fillColor: context.colors.chip,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 12,
           vertical: 10,
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(6),
-          borderSide: const BorderSide(color: Color(0xFF22222B)),
+          borderSide: BorderSide(color: context.colors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(6),
-          borderSide: const BorderSide(color: Color(0xFFE52E3D)),
+          borderSide: BorderSide(color: context.colors.accent),
         ),
       ),
     );

@@ -6,6 +6,7 @@ import '../providers/catalog_providers.dart';
 import '../utils/text_utils.dart';
 import '../widgets/async_states.dart';
 import '../widgets/html_content.dart';
+import '../theme/app_theme.dart';
 
 class GuideDetailPage extends ConsumerWidget {
   final String slug;
@@ -22,11 +23,11 @@ class GuideDetailPage extends ConsumerWidget {
     final guideAsync = ref.watch(guideDetailProvider(slug));
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D11),
+      backgroundColor: context.colors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0D0D11),
+        backgroundColor: context.colors.background,
         elevation: 0,
-        foregroundColor: Colors.white,
+        foregroundColor: context.colors.text,
         title: const Text(
           'GUIDE',
           style: TextStyle(
@@ -83,14 +84,14 @@ class _GuideBody extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
-              color: const Color(0xFF421016),
+              color: context.colors.accentSurface,
               borderRadius: BorderRadius.circular(4),
-              border: Border.all(color: const Color(0xFF8B1D28)),
+              border: Border.all(color: context.colors.accentBorder),
             ),
             child: Text(
               guide.archetype!.name.toUpperCase(),
-              style: const TextStyle(
-                color: Color(0xFFE52E3D),
+              style: TextStyle(
+                color: context.colors.accent,
                 fontSize: 9,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 0.6,
@@ -101,8 +102,8 @@ class _GuideBody extends StatelessWidget {
         ],
         Text(
           guide.title,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: context.colors.text,
             fontSize: 24,
             fontWeight: FontWeight.bold,
             height: 1.25,
@@ -112,8 +113,8 @@ class _GuideBody extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             stripHtml(guide.description),
-            style: const TextStyle(
-              color: Color(0xFF9E9EA8),
+            style: TextStyle(
+              color: context.colors.textMuted,
               fontSize: 13,
               height: 1.5,
             ),
@@ -123,8 +124,8 @@ class _GuideBody extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             readingTime(content),
-            style: const TextStyle(
-              color: Color(0xFF6E6E7A),
+            style: TextStyle(
+              color: context.colors.textFaint,
               fontSize: 10,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.4,
@@ -132,7 +133,7 @@ class _GuideBody extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 18),
-        const Divider(color: Color(0xFF22222B), height: 1),
+        Divider(color: context.colors.border, height: 1),
         const SizedBox(height: 18),
         if (content == null)
           const LoadingBlock(height: 120, label: 'MEMUAT KONTEN...')

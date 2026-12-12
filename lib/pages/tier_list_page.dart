@@ -7,6 +7,7 @@ import '../widgets/header_section.dart';
 import '../widgets/list_tiles.dart';
 import '../widgets/section_badge.dart';
 import 'tier_list_detail_page.dart';
+import '../theme/app_theme.dart';
 
 class TierListPage extends ConsumerWidget {
   const TierListPage({super.key});
@@ -16,11 +17,11 @@ class TierListPage extends ConsumerWidget {
     final tierListsAsync = ref.watch(tierListsProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D11),
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: RefreshIndicator(
-          color: const Color(0xFFE52E3D),
-          backgroundColor: const Color(0xFF14141A),
+          color: context.colors.accent,
+          backgroundColor: context.colors.surface,
           onRefresh: () async {
             ref.invalidate(tierListsProvider);
             await ref.read(tierListsProvider.future);
@@ -35,20 +36,20 @@ class TierListPage extends ConsumerWidget {
               const SizedBox(height: 20),
               const SectionBadge(label: 'META ANALYSIS'),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'TIER LISTS',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: context.colors.text,
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 0.5,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Explore the current Genesys Format metagame. Each tier list ranks archetypes based on tournament performance, consistency, and overall competitiveness.',
                 style: TextStyle(
-                  color: Color(0xFF9E9EA8),
+                  color: context.colors.textMuted,
                   fontSize: 13,
                   height: 1.4,
                 ),

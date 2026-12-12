@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../data/auth_repository.dart';
 import '../widgets/header_section.dart';
 import '../widgets/section_badge.dart';
+import '../theme/app_theme.dart';
 
 class OtpPage extends StatefulWidget {
   final String email;
@@ -55,7 +56,7 @@ class _OtpPageState extends State<OtpPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D11),
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -65,9 +66,9 @@ class _OtpPageState extends State<OtpPage> {
               children: [
                 IconButton(
                   onPressed: () => Navigator.pop(context, false),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_back,
-                    color: Color(0xFFB0B0BD),
+                    color: context.colors.textSoft,
                     size: 20,
                   ),
                   padding: EdgeInsets.zero,
@@ -80,10 +81,10 @@ class _OtpPageState extends State<OtpPage> {
             const SizedBox(height: 28),
             const SectionBadge(label: 'AUTHORIZATION'),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'Verify OTP',
               style: TextStyle(
-                color: Colors.white,
+                color: context.colors.text,
                 fontSize: 26,
                 fontWeight: FontWeight.bold,
               ),
@@ -91,8 +92,8 @@ class _OtpPageState extends State<OtpPage> {
             const SizedBox(height: 6),
             Text(
               'We\'ve sent a 6-digit verification code to ${widget.email}.',
-              style: const TextStyle(
-                color: Color(0xFF9E9EA8),
+              style: TextStyle(
+                color: context.colors.textMuted,
                 fontSize: 13,
                 height: 1.4,
               ),
@@ -103,24 +104,24 @@ class _OtpPageState extends State<OtpPage> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF2A1216),
+                  color: context.colors.accentSurface,
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFF5C1B23)),
+                  border: Border.all(color: context.colors.accentDeep),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.error_outline,
-                      color: Color(0xFFE52E3D),
+                      color: context.colors.accent,
                       size: 16,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         _errorMessage!,
-                        style: const TextStyle(
-                          color: Color(0xFFF3A0A8),
+                        style: TextStyle(
+                          color: context.colors.accentSoft,
                           fontSize: 12,
                           height: 1.4,
                         ),
@@ -137,8 +138,8 @@ class _OtpPageState extends State<OtpPage> {
               textAlign: TextAlign.center,
               maxLength: 6,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: context.colors.text,
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 10,
@@ -147,24 +148,24 @@ class _OtpPageState extends State<OtpPage> {
               decoration: InputDecoration(
                 counterText: '',
                 hintText: '000000',
-                hintStyle: const TextStyle(
-                  color: Color(0xFF3A3A46),
+                hintStyle: TextStyle(
+                  color: context.colors.borderStrong,
                   fontSize: 24,
                   letterSpacing: 10,
                 ),
                 filled: true,
-                fillColor: const Color(0xFF14141A),
+                fillColor: context.colors.surface,
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 16,
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(6),
-                  borderSide: const BorderSide(color: Color(0xFF22222B)),
+                  borderSide: BorderSide(color: context.colors.border),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(6),
-                  borderSide: const BorderSide(color: Color(0xFFE52E3D)),
+                  borderSide: BorderSide(color: context.colors.accent),
                 ),
               ),
             ),
@@ -175,16 +176,16 @@ class _OtpPageState extends State<OtpPage> {
               child: ElevatedButton(
                 onPressed: _isVerifying ? null : _verify,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFE52E3D),
+                  backgroundColor: context.colors.accent,
                   foregroundColor: Colors.white,
-                  disabledBackgroundColor: const Color(0xFF5C1B23),
+                  disabledBackgroundColor: context.colors.accentDeep,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(6),
                   ),
                 ),
                 child: _isVerifying
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(
@@ -210,12 +211,12 @@ class _OtpPageState extends State<OtpPage> {
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'The code is sent by the GenesysMeta website. '
               'Check your inbox and spam folder.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Color(0xFF6E6E7A),
+                color: context.colors.textFaint,
                 fontSize: 11,
                 height: 1.4,
               ),

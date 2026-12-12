@@ -8,6 +8,7 @@ import '../widgets/html_content.dart';
 import '../widgets/list_tiles.dart';
 import '../widgets/network_art.dart';
 import 'deck_detail_page.dart';
+import '../theme/app_theme.dart';
 
 class CardDetailPage extends ConsumerWidget {
   final int cardId;
@@ -24,11 +25,11 @@ class CardDetailPage extends ConsumerWidget {
     final cardAsync = ref.watch(cardDetailProvider(cardId));
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D11),
+      backgroundColor: context.colors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0D0D11),
+        backgroundColor: context.colors.background,
         elevation: 0,
-        foregroundColor: Colors.white,
+        foregroundColor: context.colors.text,
         title: const Text(
           'CARD DETAIL',
           style: TextStyle(
@@ -84,9 +85,9 @@ class _CardDetailBody extends ConsumerWidget {
             width: 240,
             height: 350,
             decoration: BoxDecoration(
-              color: const Color(0xFF14141A),
+              color: context.colors.surface,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFF22222B)),
+              border: Border.all(color: context.colors.border),
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
@@ -97,8 +98,8 @@ class _CardDetailBody extends ConsumerWidget {
         const SizedBox(height: 20),
         Text(
           card.name,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: context.colors.text,
             fontSize: 22,
             fontWeight: FontWeight.bold,
             height: 1.25,
@@ -110,16 +111,16 @@ class _CardDetailBody extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                color: const Color(0xFF3B2A08),
+                color: context.colors.goldSurface,
                 borderRadius: BorderRadius.circular(4),
                 border: Border.all(
-                  color: const Color(0xFFB88A14).withValues(alpha: 0.5),
+                  color: context.colors.goldBorder.withValues(alpha: 0.5),
                 ),
               ),
               child: Text(
                 '${card.genesysPoints} GP',
-                style: const TextStyle(
-                  color: Color(0xFFFFC107),
+                style: TextStyle(
+                  color: context.colors.gold,
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
                 ),
@@ -129,8 +130,8 @@ class _CardDetailBody extends ConsumerWidget {
             Expanded(
               child: Text(
                 card.type,
-                style: const TextStyle(
-                  color: Color(0xFF9E9EA8),
+                style: TextStyle(
+                  color: context.colors.textMuted,
                   fontSize: 12,
                 ),
               ),
@@ -147,9 +148,9 @@ class _CardDetailBody extends ConsumerWidget {
             width: double.infinity,
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: const Color(0xFF14141A),
+              color: context.colors.surface,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFF22222B)),
+              border: Border.all(color: context.colors.border),
             ),
             child: HtmlContent(html: card.description),
           ),
@@ -165,9 +166,9 @@ class _CardDetailBody extends ConsumerWidget {
           ),
           data: (items) {
             if (items.isEmpty) {
-              return const Text(
+              return Text(
                 'Belum ada data synergy untuk kartu ini.',
-                style: TextStyle(color: Color(0xFF757582), fontSize: 12),
+                style: TextStyle(color: context.colors.textMuted, fontSize: 12),
               );
             }
             return SizedBox(
@@ -196,10 +197,10 @@ class _CardDetailBody extends ConsumerWidget {
                           Container(
                             height: 128,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF14141A),
+                              color: context.colors.surface,
                               borderRadius: BorderRadius.circular(6),
                               border:
-                                  Border.all(color: const Color(0xFF22222B)),
+                                  Border.all(color: context.colors.border),
                             ),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(6),
@@ -215,8 +216,8 @@ class _CardDetailBody extends ConsumerWidget {
                             item.card.name,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: context.colors.text,
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
                               height: 1.25,
@@ -224,8 +225,8 @@ class _CardDetailBody extends ConsumerWidget {
                           ),
                           Text(
                             '${item.synergyCount} deck',
-                            style: const TextStyle(
-                              color: Color(0xFF757582),
+                            style: TextStyle(
+                              color: context.colors.textMuted,
                               fontSize: 9,
                             ),
                           ),
@@ -287,17 +288,17 @@ class _StatsPanel extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: const Color(0xFF14141A),
+              color: context.colors.surface,
               borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: const Color(0xFF22222B)),
+              border: Border.all(color: context.colors.border),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   stat.key,
-                  style: const TextStyle(
-                    color: Color(0xFF6E6E7A),
+                  style: TextStyle(
+                    color: context.colors.textFaint,
                     fontSize: 9,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.6,
@@ -306,8 +307,8 @@ class _StatsPanel extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   stat.value,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.colors.text,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
@@ -329,8 +330,8 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: const TextStyle(
-        color: Color(0xFFE52E3D),
+      style: TextStyle(
+        color: context.colors.accent,
         fontSize: 10,
         fontWeight: FontWeight.w800,
         letterSpacing: 0.8,

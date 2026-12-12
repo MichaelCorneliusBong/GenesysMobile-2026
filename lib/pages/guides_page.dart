@@ -7,6 +7,7 @@ import '../widgets/header_section.dart';
 import '../widgets/list_tiles.dart';
 import '../widgets/section_badge.dart';
 import 'guide_detail_page.dart';
+import '../theme/app_theme.dart';
 
 class GuidesPage extends ConsumerWidget {
   const GuidesPage({super.key});
@@ -16,11 +17,11 @@ class GuidesPage extends ConsumerWidget {
     final guidesAsync = ref.watch(guidesProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D11),
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: RefreshIndicator(
-          color: const Color(0xFFE52E3D),
-          backgroundColor: const Color(0xFF14141A),
+          color: context.colors.accent,
+          backgroundColor: context.colors.surface,
           onRefresh: () async {
             ref.invalidate(guidesProvider);
             await ref.read(guidesProvider.future);
@@ -35,19 +36,19 @@ class GuidesPage extends ConsumerWidget {
               const SizedBox(height: 20),
               const SectionBadge(label: 'KNOWLEDGE BASE'),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'Guides',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: context.colors.text,
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Learn the fundamentals of the Genesys Format, improve your gameplay, and master every archetype through detailed strategy guides.',
                 style: TextStyle(
-                  color: Color(0xFF9E9EA8),
+                  color: context.colors.textMuted,
                   fontSize: 13,
                   height: 1.4,
                 ),

@@ -3,6 +3,7 @@ import '../data/auth_repository.dart';
 import '../widgets/custom_input_field.dart';
 import 'otp_page.dart';
 import '../widgets/header_section.dart';
+import '../theme/app_theme.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -48,7 +49,7 @@ class _LoginPageState extends State<LoginPage> {
           content: Text(
             'Welcome back, ${_authRepo.currentUser?.name ?? 'Duelist'}!',
           ),
-          backgroundColor: const Color(0xFF1B1B24),
+          backgroundColor: context.colors.surfaceAlt,
           duration: const Duration(seconds: 2),
         ),
       );
@@ -66,7 +67,7 @@ class _LoginPageState extends State<LoginPage> {
             content: Text(
               'Welcome back, ${_authRepo.currentUser?.name ?? 'Duelist'}!',
             ),
-            backgroundColor: const Color(0xFF1B1B24),
+            backgroundColor: context.colors.surfaceAlt,
             duration: const Duration(seconds: 2),
           ),
         );
@@ -83,7 +84,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D11),
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -96,10 +97,10 @@ class _LoginPageState extends State<LoginPage> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF421016),
+                  color: context.colors.accentSurface,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
-                    color: const Color(0xFF8B1D28),
+                    color: context.colors.accentBorder,
                     width: 1,
                   ),
                 ),
@@ -109,16 +110,16 @@ class _LoginPageState extends State<LoginPage> {
                     Container(
                       width: 6,
                       height: 6,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFE52E3D),
+                      decoration: BoxDecoration(
+                        color: context.colors.accent,
                         shape: BoxShape.circle,
                       ),
                     ),
                     const SizedBox(width: 6),
-                    const Text(
+                    Text(
                       'AUTHORIZATION',
                       style: TextStyle(
-                        color: Color(0xFFE52E3D),
+                        color: context.colors.accent,
                         fontSize: 10,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.5,
@@ -129,19 +130,19 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'Welcome Back',
               style: TextStyle(
-                color: Colors.white,
+                color: context.colors.text,
                 fontSize: 26,
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Login to continue using GenesysMeta.',
               style: TextStyle(
-                color: Color(0xFF9E9EA8),
+                color: context.colors.textMuted,
                 fontSize: 13,
               ),
             ),
@@ -155,24 +156,24 @@ class _LoginPageState extends State<LoginPage> {
                       width: double.infinity,
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF2A1216),
+                        color: context.colors.accentSurface,
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: const Color(0xFF5C1B23)),
+                        border: Border.all(color: context.colors.accentDeep),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.error_outline,
-                            color: Color(0xFFE52E3D),
+                            color: context.colors.accent,
                             size: 16,
                           ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               _errorMessage!,
-                              style: const TextStyle(
-                                color: Color(0xFFF3A0A8),
+                              style: TextStyle(
+                                color: context.colors.accentSoft,
                                 fontSize: 12,
                                 height: 1.4,
                               ),
@@ -221,19 +222,19 @@ class _LoginPageState extends State<LoginPage> {
                         children: [
                           Theme(
                             data: ThemeData(
-                                unselectedWidgetColor: const Color(0xFF5A5A66)),
+                                unselectedWidgetColor: context.colors.textFaint),
                             child: Checkbox(
                               value: _authRepo.rememberMe,
-                              activeColor: const Color(0xFFE52E3D),
+                              activeColor: context.colors.accent,
                               onChanged: (val) {
                                 _authRepo.setRememberMe(val ?? false);
                               },
                             ),
                           ),
-                          const Text(
+                          Text(
                             'Remember Me',
                             style: TextStyle(
-                              color: Color(0xFF9E9EA8),
+                              color: context.colors.textMuted,
                               fontSize: 13,
                             ),
                           ),
@@ -248,16 +249,16 @@ class _LoginPageState extends State<LoginPage> {
                     child: ElevatedButton(
                       onPressed: _isSubmitting ? null : _submitLogin,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFE52E3D),
+                        backgroundColor: context.colors.accent,
                         foregroundColor: Colors.white,
-                        disabledBackgroundColor: const Color(0xFF5C1B23),
+                        disabledBackgroundColor: context.colors.accentDeep,
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(6),
                         ),
                       ),
                       child: _isSubmitting
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 18,
                               height: 18,
                               child: CircularProgressIndicator(
@@ -286,10 +287,10 @@ class _LoginPageState extends State<LoginPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text(
+                      Text(
                         'Don\'t have an account? ',
                         style: TextStyle(
-                          color: Color(0xFF8E8E9A),
+                          color: context.colors.textMuted,
                           fontSize: 13,
                         ),
                       ),
@@ -297,10 +298,10 @@ class _LoginPageState extends State<LoginPage> {
                         onTap: () {
                           Navigator.pushReplacementNamed(context, '/register');
                         },
-                        child: const Text(
+                        child: Text(
                           'Register',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: context.colors.text,
                             fontWeight: FontWeight.bold,
                             fontSize: 13,
                           ),

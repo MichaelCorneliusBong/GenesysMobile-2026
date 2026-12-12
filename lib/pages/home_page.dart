@@ -16,6 +16,7 @@ import 'articles_page.dart';
 import 'deck_detail_page.dart';
 import 'guide_detail_page.dart';
 import 'tier_list_detail_page.dart';
+import '../theme/app_theme.dart';
 
 class HomePage extends ConsumerWidget {
   final Function(int)? onNavigateTab;
@@ -29,11 +30,11 @@ class HomePage extends ConsumerWidget {
     final feed = ref.watch(homeFeedProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D11),
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: RefreshIndicator(
-          color: const Color(0xFFE52E3D),
-          backgroundColor: const Color(0xFF14141A),
+          color: context.colors.accent,
+          backgroundColor: context.colors.surface,
           onRefresh: () async {
             ref.invalidate(homeFeedProvider);
             await ref.read(homeFeedProvider.future);
@@ -201,10 +202,10 @@ class HomePage extends ConsumerWidget {
           if (onViewAll != null)
             GestureDetector(
               onTap: onViewAll,
-              child: const Text(
+              child: Text(
                 'VIEW ALL',
                 style: TextStyle(
-                  color: Color(0xFFE52E3D),
+                  color: context.colors.accent,
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.5,

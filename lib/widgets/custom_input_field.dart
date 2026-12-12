@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 class CustomInputField extends StatefulWidget {
   final String label;
@@ -36,8 +37,8 @@ class _CustomInputFieldState extends State<CustomInputField> {
       children: [
         Text(
           widget.label.toUpperCase(),
-          style: const TextStyle(
-            color: Color(0xFF9E9EA8),
+          style: TextStyle(
+            color: context.colors.textMuted,
             fontSize: 11,
             fontWeight: FontWeight.bold,
             letterSpacing: 0.8,
@@ -49,19 +50,19 @@ class _CustomInputFieldState extends State<CustomInputField> {
           readOnly: widget.readOnly,
           obscureText: widget.isPassword ? _obscureText : false,
           keyboardType: widget.keyboardType,
-          style: const TextStyle(color: Colors.white, fontSize: 14),
+          style: TextStyle(color: context.colors.text, fontSize: 14),
           validator: widget.validator,
           decoration: InputDecoration(
             hintText: widget.hintText,
-            hintStyle: const TextStyle(color: Color(0xFF5A5A66), fontSize: 14),
-            prefixIcon: Icon(widget.prefixIcon, color: const Color(0xFF6E6E7A), size: 18),
+            hintStyle: TextStyle(color: context.colors.textFaint, fontSize: 14),
+            prefixIcon: Icon(widget.prefixIcon, color: context.colors.textFaint, size: 18),
             suffixIcon: widget.isPassword
                 ? IconButton(
                     icon: Icon(
                       _obscureText
                           ? Icons.visibility_off_outlined
                           : Icons.visibility_outlined,
-                      color: const Color(0xFF6E6E7A),
+                      color: context.colors.textFaint,
                       size: 18,
                     ),
                     onPressed: () {
@@ -72,16 +73,16 @@ class _CustomInputFieldState extends State<CustomInputField> {
                   )
                 : null,
             filled: true,
-            fillColor: const Color(0xFF191921),
+            fillColor: context.colors.surfaceAlt,
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(6),
-              borderSide: const BorderSide(color: Color(0xFF2B2B38)),
+              borderSide: BorderSide(color: context.colors.borderStrong),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(6),
-              borderSide: const BorderSide(color: Color(0xFFE52E3D)),
+              borderSide: BorderSide(color: context.colors.accent),
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(6),

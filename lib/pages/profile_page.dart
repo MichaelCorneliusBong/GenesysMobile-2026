@@ -5,6 +5,7 @@ import '../data/auth_repository.dart';
 import '../widgets/custom_input_field.dart';
 import '../widgets/header_section.dart';
 import '../widgets/section_title.dart';
+import '../theme/app_theme.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -117,7 +118,7 @@ class _ProfilePageState extends State<ProfilePage> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: const Color(0xFF1B1B24),
+        backgroundColor: context.colors.surfaceAlt,
         duration: const Duration(seconds: 2),
       ),
     );
@@ -128,7 +129,7 @@ class _ProfilePageState extends State<ProfilePage> {
     final user = _authRepo.currentUser;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D11),
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -139,9 +140,9 @@ class _ProfilePageState extends State<ProfilePage> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFF14141A),
+                color: context.colors.surface,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFF22222B)),
+                border: Border.all(color: context.colors.border),
               ),
               child: Row(
                 children: [
@@ -149,12 +150,12 @@ class _ProfilePageState extends State<ProfilePage> {
                     width: 52,
                     height: 52,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF22222B),
+                      color: context.colors.border,
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.person,
-                      color: Color(0xFF6E6E7A),
+                      color: context.colors.textFaint,
                       size: 28,
                     ),
                   ),
@@ -165,8 +166,8 @@ class _ProfilePageState extends State<ProfilePage> {
                       children: [
                         Text(
                           (user?.name ?? 'GUEST').toUpperCase(),
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: context.colors.text,
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                             letterSpacing: 0.5,
@@ -175,8 +176,8 @@ class _ProfilePageState extends State<ProfilePage> {
                         const SizedBox(height: 2),
                         Text(
                           user?.email ?? '—',
-                          style: const TextStyle(
-                            color: Color(0xFF8E8E9A),
+                          style: TextStyle(
+                            color: context.colors.textMuted,
                             fontSize: 12,
                           ),
                         ),
@@ -185,8 +186,8 @@ class _ProfilePageState extends State<ProfilePage> {
                           children: [
                             Container(
                               padding: const EdgeInsets.all(2),
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFE52E3D),
+                              decoration: BoxDecoration(
+                                color: context.colors.accent,
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(Icons.check,
@@ -197,13 +198,13 @@ class _ProfilePageState extends State<ProfilePage> {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF421016),
+                                color: context.colors.accentSurface,
                                 borderRadius: BorderRadius.circular(4),
                               ),
-                              child: const Text(
+                              child: Text(
                                 'MEMBER',
                                 style: TextStyle(
-                                  color: Color(0xFFE52E3D),
+                                  color: context.colors.accent,
                                   fontSize: 9,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -212,8 +213,8 @@ class _ProfilePageState extends State<ProfilePage> {
                             const SizedBox(width: 8),
                             Text(
                               (user?.joinedLabel ?? '—').toUpperCase(),
-                              style: const TextStyle(
-                                color: Color(0xFF6E6E7A),
+                              style: TextStyle(
+                                color: context.colors.textFaint,
                                 fontSize: 9,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -254,7 +255,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     title: 'HIGHEST SCORE',
                     value: '${user?.highestScore ?? 0}',
                     icon: Icons.military_tech_outlined,
-                    valueColor: const Color(0xFFE52E3D),
+                    valueColor: context.colors.accent,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -308,16 +309,16 @@ class _ProfilePageState extends State<ProfilePage> {
               child: ElevatedButton(
                 onPressed: (_isSaving || _isLoggingOut) ? null : _saveChanges,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFE52E3D),
+                  backgroundColor: context.colors.accent,
                   foregroundColor: Colors.white,
-                  disabledBackgroundColor: const Color(0xFF5C1B23),
+                  disabledBackgroundColor: context.colors.accentDeep,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(6),
                   ),
                 ),
                 child: _isSaving
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(
@@ -350,34 +351,34 @@ class _ProfilePageState extends State<ProfilePage> {
                 onPressed:
                     (_isSaving || _isLoggingOut) ? null : _handleLogout,
                 style: OutlinedButton.styleFrom(
-                  backgroundColor: const Color(0xFF191921),
-                  foregroundColor: const Color(0xFFE52E3D),
-                  side: const BorderSide(color: Color(0xFF2B2B38)),
+                  backgroundColor: context.colors.surfaceAlt,
+                  foregroundColor: context.colors.accent,
+                  side: BorderSide(color: context.colors.borderStrong),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(6),
                   ),
                 ),
                 child: _isLoggingOut
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Color(0xFFE52E3D),
+                          color: context.colors.accent,
                         ),
                       )
-                    : const Row(
+                    : Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Icon(Icons.logout,
-                              size: 18, color: Color(0xFFE52E3D)),
+                              size: 18, color: context.colors.accent),
                           SizedBox(width: 8),
                           Text(
                             'LOG OUT',
                             style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFFE52E3D),
+                              color: context.colors.accent,
                               letterSpacing: 0.5,
                             ),
                           ),
@@ -396,14 +397,16 @@ class _ProfilePageState extends State<ProfilePage> {
     required String title,
     required String value,
     required IconData icon,
-    Color valueColor = Colors.white,
+    Color? valueColor,
   }) {
+    final resolvedValueColor = valueColor ?? context.colors.text;
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF14141A),
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF22222B)),
+        border: Border.all(color: context.colors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -413,21 +416,21 @@ class _ProfilePageState extends State<ProfilePage> {
             children: [
               Text(
                 title,
-                style: const TextStyle(
-                  color: Color(0xFF8E8E9A),
+                style: TextStyle(
+                  color: context.colors.textMuted,
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 0.5,
                 ),
               ),
-              Icon(icon, color: const Color(0xFF5A5A66), size: 16),
+              Icon(icon, color: context.colors.textFaint, size: 16),
             ],
           ),
           const SizedBox(height: 10),
           Text(
             value,
             style: TextStyle(
-              color: valueColor,
+              color: resolvedValueColor,
               fontSize: 22,
               fontWeight: FontWeight.bold,
             ),

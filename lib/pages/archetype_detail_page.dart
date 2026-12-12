@@ -8,6 +8,7 @@ import '../widgets/async_states.dart';
 import '../widgets/list_tiles.dart';
 import '../widgets/network_art.dart';
 import 'deck_detail_page.dart';
+import '../theme/app_theme.dart';
 
 class ArchetypeDetailPage extends ConsumerWidget {
   final Archetype archetype;
@@ -19,11 +20,11 @@ class ArchetypeDetailPage extends ConsumerWidget {
     final decksAsync = ref.watch(decksProvider(archetype.slug));
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D11),
+      backgroundColor: context.colors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0D0D11),
+        backgroundColor: context.colors.background,
         elevation: 0,
-        foregroundColor: Colors.white,
+        foregroundColor: context.colors.text,
         title: Text(
           archetype.name.toUpperCase(),
           style: const TextStyle(
@@ -40,9 +41,9 @@ class ArchetypeDetailPage extends ConsumerWidget {
           Container(
             height: 150,
             decoration: BoxDecoration(
-              color: const Color(0xFF14141A),
+              color: context.colors.surface,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFF22222B)),
+              border: Border.all(color: context.colors.border),
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
@@ -52,8 +53,8 @@ class ArchetypeDetailPage extends ConsumerWidget {
           const SizedBox(height: 16),
           Text(
             archetype.name,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: context.colors.text,
               fontSize: 22,
               fontWeight: FontWeight.bold,
             ),
@@ -61,8 +62,8 @@ class ArchetypeDetailPage extends ConsumerWidget {
           const SizedBox(height: 6),
           Text(
             '${archetype.decksCount} deck list terdaftar',
-            style: const TextStyle(
-              color: Color(0xFF757582),
+            style: TextStyle(
+              color: context.colors.textMuted,
               fontSize: 11,
             ),
           ),
@@ -71,18 +72,18 @@ class ArchetypeDetailPage extends ConsumerWidget {
             const SizedBox(height: 12),
             Text(
               stripHtml(archetype.description),
-              style: const TextStyle(
-                color: Color(0xFF9E9EA8),
+              style: TextStyle(
+                color: context.colors.textMuted,
                 fontSize: 13,
                 height: 1.5,
               ),
             ),
           ],
           const SizedBox(height: 22),
-          const Text(
+          Text(
             'DECK LISTS',
             style: TextStyle(
-              color: Color(0xFFE52E3D),
+              color: context.colors.accent,
               fontSize: 10,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.8,

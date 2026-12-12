@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 class SectionTitle extends StatelessWidget {
   final String title;
@@ -16,15 +17,15 @@ class SectionTitle extends StatelessWidget {
           width: 3.5,
           height: 16,
           decoration: BoxDecoration(
-            color: const Color(0xFFE52E3D),
+            color: context.colors.accent,
             borderRadius: BorderRadius.circular(2),
           ),
         ),
         const SizedBox(width: 8),
         Text(
           title.toUpperCase(),
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: context.colors.text,
             fontSize: 13,
             fontWeight: FontWeight.bold,
             letterSpacing: 0.8,

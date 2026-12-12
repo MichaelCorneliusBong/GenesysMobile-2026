@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../api/graphql_client.dart';
 import 'empty_state_card.dart';
+import '../theme/app_theme.dart';
 
 class ErrorStateCard extends StatelessWidget {
   final Object error;
@@ -19,22 +20,22 @@ class ErrorStateCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF14141A),
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF3A1A1E)),
+        border: Border.all(color: context.colors.dangerBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(Icons.cloud_off_outlined,
-                  color: Color(0xFFE52E3D), size: 18),
+                  color: context.colors.accent, size: 18),
               SizedBox(width: 8),
               Text(
                 'GAGAL MEMUAT DATA',
                 style: TextStyle(
-                  color: Color(0xFFE52E3D),
+                  color: context.colors.accent,
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.6,
@@ -45,8 +46,8 @@ class ErrorStateCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             message,
-            style: const TextStyle(
-              color: Color(0xFF9E9EA8),
+            style: TextStyle(
+              color: context.colors.textMuted,
               fontSize: 12,
               height: 1.45,
             ),
@@ -60,8 +61,8 @@ class ErrorStateCard extends StatelessWidget {
                 icon: const Icon(Icons.refresh, size: 16),
                 label: const Text('Coba lagi'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  side: const BorderSide(color: Color(0xFF2A2A35)),
+                  foregroundColor: context.colors.text,
+                  side: BorderSide(color: context.colors.borderStrong),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(6),
                   ),
@@ -89,20 +90,20 @@ class LoadingBlock extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const SizedBox(
+            SizedBox(
               width: 22,
               height: 22,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: Color(0xFFE52E3D),
+                color: context.colors.accent,
               ),
             ),
             if (label != null) ...[
               const SizedBox(height: 12),
               Text(
                 label!,
-                style: const TextStyle(
-                  color: Color(0xFF757582),
+                style: TextStyle(
+                  color: context.colors.textMuted,
                   fontSize: 11,
                   letterSpacing: 0.4,
                 ),

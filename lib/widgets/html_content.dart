@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../utils/text_utils.dart';
+import '../theme/app_theme.dart';
 
 class HtmlContent extends StatelessWidget {
   final String? html;
@@ -11,8 +12,8 @@ class HtmlContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final base = style ??
-        const TextStyle(
-          color: Color(0xFFB7B7C2),
+        TextStyle(
+          color: context.colors.textSoft,
           fontSize: 14,
           height: 1.65,
         );
@@ -38,8 +39,9 @@ class HtmlContent extends StatelessWidget {
               child: Text.rich(
                 TextSpan(
                   children: _inlineSpans(
+                    context,
                     block.text,
-                    _blockStyle(base, block.headingLevel),
+                    _blockStyle(context, base, block.headingLevel),
                   ),
                 ),
               ),
@@ -49,18 +51,19 @@ class HtmlContent extends StatelessWidget {
     );
   }
 
-  TextStyle _blockStyle(TextStyle base, int headingLevel) {
+  TextStyle _blockStyle(
+      BuildContext context, TextStyle base, int headingLevel) {
     switch (headingLevel) {
       case 1:
         return base.copyWith(
-          color: Colors.white,
+          color: context.colors.text,
           fontSize: 22,
           fontWeight: FontWeight.w800,
           height: 1.3,
         );
       case 2:
         return base.copyWith(
-          color: Colors.white,
+          color: context.colors.text,
           fontSize: 18,
           fontWeight: FontWeight.w700,
           height: 1.35,
@@ -70,7 +73,7 @@ class HtmlContent extends StatelessWidget {
       case 5:
       case 6:
         return base.copyWith(
-          color: Colors.white,
+          color: context.colors.text,
           fontSize: 15,
           fontWeight: FontWeight.w700,
         );
@@ -79,7 +82,8 @@ class HtmlContent extends StatelessWidget {
     }
   }
 
-  List<TextSpan> _inlineSpans(String raw, TextStyle base) {
+  List<TextSpan> _inlineSpans(
+      BuildContext context, String raw, TextStyle base) {
     final spans = <TextSpan>[];
     final stack = <TextStyle>[base];
     final regex = RegExp(
@@ -99,7 +103,7 @@ class HtmlContent extends StatelessWidget {
       if (isClosing) {
         if (stack.length > 1) stack.removeLast();
       } else {
-        stack.add(_styleForTag(tag, stack.last));
+        stack.add(_styleForTag(context, tag, stack.last));
       }
     }
 
@@ -111,7 +115,8 @@ class HtmlContent extends StatelessWidget {
     return spans;
   }
 
-  TextStyle _styleForTag(String tag, TextStyle current) {
+  TextStyle _styleForTag(
+      BuildContext context, String tag, TextStyle current) {
     switch (tag) {
       case 'b':
       case 'strong':
@@ -123,17 +128,17 @@ class HtmlContent extends StatelessWidget {
         return current.copyWith(decoration: TextDecoration.underline);
       case 'a':
         return current.copyWith(
-          color: const Color(0xFFE52E3D),
+          color: context.colors.accent,
           decoration: TextDecoration.underline,
         );
       case 'code':
         return current.copyWith(
           fontFamily: 'monospace',
-          backgroundColor: const Color(0xFF1B1B24),
-          color: const Color(0xFFE8C06A),
+          backgroundColor: context.colors.surfaceAlt,
+          color: context.colors.gold,
         );
       case 'mark':
-        return current.copyWith(color: const Color(0xFF1E1E24));
+        return current.copyWith(color: context.colors.text);
       case 'small':
         return current.copyWith(fontSize: 12);
       default:

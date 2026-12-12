@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../data/auth_repository.dart';
+import '../theme/app_theme.dart';
 
 class HeaderSection extends StatelessWidget {
   final VoidCallback? onProfileTap;
@@ -10,6 +11,7 @@ class HeaderSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final authRepo = AuthRepository();
+    final colors = context.colors;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -25,8 +27,8 @@ class HeaderSection extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             RichText(
-              text: const TextSpan(
-                style: TextStyle(
+              text: TextSpan(
+                style: const TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.w900,
                   letterSpacing: 0.5,
@@ -34,11 +36,11 @@ class HeaderSection extends StatelessWidget {
                 children: [
                   TextSpan(
                     text: 'GENESYS',
-                    style: TextStyle(color: Colors.white),
+                    style: TextStyle(color: colors.text),
                   ),
                   TextSpan(
                     text: 'META',
-                    style: TextStyle(color: Color(0xFFE52E3D)),
+                    style: TextStyle(color: colors.accent),
                   ),
                 ],
               ),
@@ -52,22 +54,50 @@ class HeaderSection extends StatelessWidget {
 
             return Row(
               children: [
+                IconButton(
+                  tooltip: themeController.isDark
+                      ? 'Mode terang'
+                      : 'Mode gelap',
+                  icon: Icon(
+                    themeController.isDark
+                        ? Icons.light_mode_outlined
+                        : Icons.dark_mode_outlined,
+                    color: colors.textSoft,
+                    size: 20,
+                  ),
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(
+                    minWidth: 36,
+                    minHeight: 36,
+                  ),
+                  onPressed: themeController.toggle,
+                ),
                 if (isLoggedIn) ...[
                   IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.bookmark_outline,
-                      color: Color(0xFFB0B0BD),
+                      color: colors.textSoft,
                       size: 20,
+                    ),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(
+                      minWidth: 36,
+                      minHeight: 36,
                     ),
                     onPressed: () {
                       Navigator.pushNamed(context, '/bookmarks');
                     },
                   ),
                   IconButton(
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.quiz_outlined,
-                      color: Color(0xFFB0B0BD),
+                      color: colors.textSoft,
                       size: 20,
+                    ),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(
+                      minWidth: 36,
+                      minHeight: 36,
                     ),
                     onPressed: () {
                       Navigator.pushNamed(context, '/quiz');
@@ -88,8 +118,8 @@ class HeaderSection extends StatelessWidget {
                   child: Container(
                     width: 38,
                     height: 38,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFF3A0A8),
+                    decoration: BoxDecoration(
+                      color: colors.accentSoft,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(

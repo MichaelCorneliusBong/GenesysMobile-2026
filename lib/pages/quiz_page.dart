@@ -6,6 +6,7 @@ import '../data/auth_repository.dart';
 import '../data/quiz_repository.dart';
 import '../models/quiz.dart';
 import '../widgets/header_section.dart';
+import '../theme/app_theme.dart';
 
 class QuizPage extends StatefulWidget {
   const QuizPage({super.key});
@@ -114,7 +115,7 @@ class _QuizPageState extends State<QuizPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D11),
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -123,7 +124,7 @@ class _QuizPageState extends State<QuizPage> {
             const HeaderSection(),
             const SizedBox(height: 20),
             if (_loading)
-              const Padding(
+              Padding(
                 padding: EdgeInsets.only(top: 60),
                 child: Center(
                   child: Column(
@@ -133,14 +134,14 @@ class _QuizPageState extends State<QuizPage> {
                         height: 24,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Color(0xFFE52E3D),
+                          color: context.colors.accent,
                         ),
                       ),
                       SizedBox(height: 14),
                       Text(
                         'MENYIAPKAN SOAL QUIZ...',
                         style: TextStyle(
-                          color: Color(0xFF757582),
+                          color: context.colors.textMuted,
                           fontSize: 11,
                           letterSpacing: 0.5,
                         ),
@@ -167,19 +168,19 @@ class _QuizPageState extends State<QuizPage> {
     return [
       _buildBadge(),
       const SizedBox(height: 12),
-      const Text(
+      Text(
         'Genesys Point Quiz',
         style: TextStyle(
-          color: Colors.white,
+          color: context.colors.text,
           fontSize: 26,
           fontWeight: FontWeight.bold,
         ),
       ),
       const SizedBox(height: 8),
       RichText(
-        text: const TextSpan(
+        text: TextSpan(
           style: TextStyle(
-            color: Color(0xFF9E9EA8),
+            color: context.colors.textMuted,
             fontSize: 13,
             height: 1.45,
           ),
@@ -191,7 +192,7 @@ class _QuizPageState extends State<QuizPage> {
             TextSpan(
               text: '10 questions',
               style: TextStyle(
-                color: Colors.white,
+                color: context.colors.text,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -226,7 +227,7 @@ class _QuizPageState extends State<QuizPage> {
         child: ElevatedButton(
           onPressed: _startQuiz,
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFFE52E3D),
+            backgroundColor: context.colors.accent,
             foregroundColor: Colors.white,
             elevation: 0,
             shape: RoundedRectangleBorder(
@@ -262,18 +263,18 @@ class _QuizPageState extends State<QuizPage> {
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Text(
+          Text(
             'Genesys Point Quiz',
             style: TextStyle(
-              color: Colors.white,
+              color: context.colors.text,
               fontSize: 22,
               fontWeight: FontWeight.bold,
             ),
           ),
           Text(
             '$answered/${_questions.length}',
-            style: const TextStyle(
-              color: Color(0xFFE52E3D),
+            style: TextStyle(
+              color: context.colors.accent,
               fontSize: 13,
               fontWeight: FontWeight.w800,
             ),
@@ -281,10 +282,10 @@ class _QuizPageState extends State<QuizPage> {
         ],
       ),
       const SizedBox(height: 6),
-      const Text(
+      Text(
         'Pilih nilai Genesys Point yang benar untuk setiap kartu.',
         style: TextStyle(
-          color: Color(0xFF9E9EA8),
+          color: context.colors.textMuted,
           fontSize: 12,
           height: 1.4,
         ),
@@ -298,16 +299,16 @@ class _QuizPageState extends State<QuizPage> {
         child: ElevatedButton(
           onPressed: _submitting ? null : _submit,
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFFE52E3D),
+            backgroundColor: context.colors.accent,
             foregroundColor: Colors.white,
-            disabledBackgroundColor: const Color(0xFF5C1B23),
+            disabledBackgroundColor: context.colors.accentDeep,
             elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(6),
             ),
           ),
           child: _submitting
-              ? const SizedBox(
+              ? SizedBox(
                   width: 18,
                   height: 18,
                   child: CircularProgressIndicator(
@@ -337,10 +338,10 @@ class _QuizPageState extends State<QuizPage> {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF14141A),
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: missing ? const Color(0xFFE52E3D) : const Color(0xFF22222B),
+          color: missing ? context.colors.accent : context.colors.border,
         ),
       ),
       child: Column(
@@ -351,18 +352,18 @@ class _QuizPageState extends State<QuizPage> {
             children: [
               Text(
                 'QUESTION ${question.number}',
-                style: const TextStyle(
-                  color: Color(0xFF8E8E9A),
+                style: TextStyle(
+                  color: context.colors.textMuted,
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.6,
                 ),
               ),
               if (missing)
-                const Text(
+                Text(
                   'BELUM DIJAWAB',
                   style: TextStyle(
-                    color: Color(0xFFE52E3D),
+                    color: context.colors.accent,
                     fontSize: 9,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.4,
@@ -373,8 +374,8 @@ class _QuizPageState extends State<QuizPage> {
           const SizedBox(height: 8),
           Text(
             question.cardName,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: context.colors.text,
               fontSize: 17,
               fontWeight: FontWeight.bold,
               height: 1.25,
@@ -384,8 +385,8 @@ class _QuizPageState extends State<QuizPage> {
             const SizedBox(height: 4),
             Text(
               question.prompt,
-              style: const TextStyle(
-                color: Color(0xFF9E9EA8),
+              style: TextStyle(
+                color: context.colors.textMuted,
                 fontSize: 12,
                 height: 1.4,
               ),
@@ -411,13 +412,13 @@ class _QuizPageState extends State<QuizPage> {
                   ),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? const Color(0xFF421016)
-                        : const Color(0xFF1B1B24),
+                        ? context.colors.accentSurface
+                        : context.colors.surfaceAlt,
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
                       color: isSelected
-                          ? const Color(0xFFE52E3D)
-                          : const Color(0xFF2A2A35),
+                          ? context.colors.accent
+                          : context.colors.borderStrong,
                     ),
                   ),
                   child: Row(
@@ -428,12 +429,12 @@ class _QuizPageState extends State<QuizPage> {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: isSelected
-                              ? const Color(0xFFE52E3D)
+                              ? context.colors.accent
                               : Colors.transparent,
                           border: Border.all(
                             color: isSelected
-                                ? const Color(0xFFE52E3D)
-                                : const Color(0xFF757582),
+                                ? context.colors.accent
+                                : context.colors.textMuted,
                           ),
                         ),
                       ),
@@ -441,7 +442,9 @@ class _QuizPageState extends State<QuizPage> {
                       Text(
                         option.label,
                         style: TextStyle(
-                          color: isSelected ? Colors.white : Colors.white70,
+                          color: isSelected
+                              ? context.colors.accentOnSurface
+                              : context.colors.textMuted,
                           fontSize: 14,
                           fontWeight:
                               isSelected ? FontWeight.bold : FontWeight.w500,
@@ -463,17 +466,17 @@ class _QuizPageState extends State<QuizPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 36),
       decoration: BoxDecoration(
-        color: const Color(0xFF14141A),
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: perfect ? const Color(0xFF8B6B1D) : const Color(0xFF22222B),
+          color: perfect ? context.colors.goldBorder : context.colors.border,
         ),
       ),
       child: Column(
         children: [
           Icon(
             perfect ? Icons.workspace_premium : Icons.emoji_events_outlined,
-            color: perfect ? const Color(0xFFE5B93D) : const Color(0xFFE52E3D),
+            color: perfect ? context.colors.gold : context.colors.accent,
             size: 52,
           ),
           const SizedBox(height: 14),
@@ -482,17 +485,17 @@ class _QuizPageState extends State<QuizPage> {
             textAlign: TextAlign.center,
             style: TextStyle(
               color:
-                  perfect ? const Color(0xFFE5B93D) : const Color(0xFFE52E3D),
+                  perfect ? context.colors.gold : context.colors.accent,
               fontSize: 26,
               fontWeight: FontWeight.w900,
               letterSpacing: 0.5,
             ),
           ),
           const SizedBox(height: 26),
-          const Text(
+          Text(
             'YOUR SCORE',
             style: TextStyle(
-              color: Color(0xFF757582),
+              color: context.colors.textMuted,
               fontSize: 10,
               fontWeight: FontWeight.w800,
               letterSpacing: 1,
@@ -504,16 +507,16 @@ class _QuizPageState extends State<QuizPage> {
               children: [
                 TextSpan(
                   text: '${result.score}',
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.colors.text,
                     fontSize: 52,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
                 TextSpan(
                   text: ' / ${result.total}',
-                  style: const TextStyle(
-                    color: Color(0xFF757582),
+                  style: TextStyle(
+                    color: context.colors.textMuted,
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                   ),
@@ -528,7 +531,7 @@ class _QuizPageState extends State<QuizPage> {
             child: ElevatedButton(
               onPressed: _startQuiz,
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFE52E3D),
+                backgroundColor: context.colors.accent,
                 foregroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
@@ -554,8 +557,8 @@ class _QuizPageState extends State<QuizPage> {
                 _reset();
               },
               style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: const BorderSide(color: Color(0xFF2A2A35)),
+                foregroundColor: context.colors.text,
+                side: BorderSide(color: context.colors.borderStrong),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(6),
                 ),
@@ -579,25 +582,25 @@ class _QuizPageState extends State<QuizPage> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFF14141A),
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF3A1A1E)),
+        border: Border.all(color: context.colors.dangerBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(
                 Icons.cloud_off_outlined,
-                color: Color(0xFFE52E3D),
+                color: context.colors.accent,
                 size: 18,
               ),
               SizedBox(width: 8),
               Text(
                 'QUIZ TIDAK DAPAT DIMUAT',
                 style: TextStyle(
-                  color: Color(0xFFE52E3D),
+                  color: context.colors.accent,
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.6,
@@ -608,8 +611,8 @@ class _QuizPageState extends State<QuizPage> {
           const SizedBox(height: 10),
           Text(
             _error ?? 'Terjadi kesalahan.',
-            style: const TextStyle(
-              color: Color(0xFF9E9EA8),
+            style: TextStyle(
+              color: context.colors.textMuted,
               fontSize: 12,
               height: 1.45,
             ),
@@ -627,8 +630,8 @@ class _QuizPageState extends State<QuizPage> {
               icon: const Icon(Icons.refresh, size: 16),
               label: const Text('Kembali'),
               style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: const BorderSide(color: Color(0xFF2A2A35)),
+                foregroundColor: context.colors.text,
+                side: BorderSide(color: context.colors.borderStrong),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(6),
                 ),
@@ -646,9 +649,9 @@ class _QuizPageState extends State<QuizPage> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: const Color(0xFF421016),
+          color: context.colors.accentSurface,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFF8B1D28)),
+          border: Border.all(color: context.colors.accentBorder),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -656,16 +659,16 @@ class _QuizPageState extends State<QuizPage> {
             Container(
               width: 6,
               height: 6,
-              decoration: const BoxDecoration(
-                color: Color(0xFFE52E3D),
+              decoration: BoxDecoration(
+                color: context.colors.accent,
                 shape: BoxShape.circle,
               ),
             ),
             const SizedBox(width: 6),
-            const Text(
+            Text(
               'QUIZ CHALLENGE',
               style: TextStyle(
-                color: Color(0xFFE52E3D),
+                color: context.colors.accent,
                 fontSize: 10,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 0.5,
@@ -686,9 +689,9 @@ class _QuizPageState extends State<QuizPage> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF14141A),
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF22222B)),
+        border: Border.all(color: context.colors.border),
       ),
       child: Column(
         children: [
@@ -696,16 +699,16 @@ class _QuizPageState extends State<QuizPage> {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: const Color(0xFF22222B),
+              color: context.colors.border,
               borderRadius: BorderRadius.circular(6),
             ),
-            child: Icon(icon, color: const Color(0xFFE52E3D), size: 20),
+            child: Icon(icon, color: context.colors.accent, size: 20),
           ),
           const SizedBox(height: 10),
           Text(
             title,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: context.colors.text,
               fontSize: 15,
               fontWeight: FontWeight.bold,
             ),
@@ -713,8 +716,8 @@ class _QuizPageState extends State<QuizPage> {
           const SizedBox(height: 4),
           Text(
             subtitle,
-            style: const TextStyle(
-              color: Color(0xFF8E8E9A),
+            style: TextStyle(
+              color: context.colors.textMuted,
               fontSize: 12,
             ),
           ),

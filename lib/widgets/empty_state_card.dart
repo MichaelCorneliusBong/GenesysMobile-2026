@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 class EmptyStateCard extends StatelessWidget {
   final IconData icon;
@@ -20,10 +21,10 @@ class EmptyStateCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
       decoration: BoxDecoration(
-        color: const Color(0xFF14141A),
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: const Color(0xFF22222B),
+          color: context.colors.border,
           width: 1,
         ),
         boxShadow: const [
@@ -44,12 +45,12 @@ class EmptyStateCard extends StatelessWidget {
                 width: 52,
                 height: 52,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF22222B),
+                  color: context.colors.border,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(
                   icon,
-                  color: const Color(0xFFB0B0BD),
+                  color: context.colors.textSoft,
                   size: 26,
                 ),
               ),
@@ -60,8 +61,8 @@ class EmptyStateCard extends StatelessWidget {
                   child: Container(
                     width: 8,
                     height: 8,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFFFC107),
+                    decoration: BoxDecoration(
+                      color: context.colors.gold,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -72,8 +73,8 @@ class EmptyStateCard extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: context.colors.text,
               fontSize: 16,
               fontWeight: FontWeight.bold,
               letterSpacing: 0.5,
@@ -83,8 +84,8 @@ class EmptyStateCard extends StatelessWidget {
           Text(
             description,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Color(0xFF8E8E9A),
+            style: TextStyle(
+              color: context.colors.textMuted,
               fontSize: 13,
               height: 1.4,
             ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/app_theme.dart';
 
 class HeroBanner extends StatelessWidget {
   final VoidCallback? onBrowseDecksTap;
@@ -18,10 +19,10 @@ class HeroBanner extends StatelessWidget {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
-            color: const Color(0xFF421016),
+            color: context.colors.accentSurface,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: const Color(0xFF8B1D28),
+              color: context.colors.accentBorder,
               width: 1,
             ),
           ),
@@ -31,16 +32,16 @@ class HeroBanner extends StatelessWidget {
               Container(
                 width: 6,
                 height: 6,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFE52E3D),
+                decoration: BoxDecoration(
+                  color: context.colors.accent,
                   shape: BoxShape.circle,
                 ),
               ),
               const SizedBox(width: 6),
-              const Text(
+              Text(
                 'YU-GI-OH! GENESYS DATABASE',
                 style: TextStyle(
-                  color: Color(0xFFE52E3D),
+                  color: context.colors.accent,
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.5,
@@ -53,7 +54,7 @@ class HeroBanner extends StatelessWidget {
         const SizedBox(height: 14),
 
         RichText(
-          text: const TextSpan(
+          text: TextSpan(
             style: TextStyle(
               fontSize: 30,
               fontWeight: FontWeight.w800,
@@ -62,12 +63,12 @@ class HeroBanner extends StatelessWidget {
             children: [
               TextSpan(
                 text: 'Master the\n',
-                style: TextStyle(color: Colors.white),
+                style: TextStyle(color: context.colors.text),
               ),
               TextSpan(
                 text: 'Genesys Format',
                 style: TextStyle(
-                  color: Color(0xFFE52E3D),
+                  color: context.colors.accent,
                   shadows: [
                     Shadow(
                       color: Color(0x66E52E3D),
@@ -82,10 +83,10 @@ class HeroBanner extends StatelessWidget {
 
         const SizedBox(height: 12),
 
-        const Text(
+        Text(
           'Explore competitive deck lists, discover detailed strategy guides, browse community articles, analyze tier lists, search thousands of cards, and challenge yourself with interactive format quizzes.',
           style: TextStyle(
-            color: Color(0xFF9E9EA8),
+            color: context.colors.textMuted,
             fontSize: 13,
             height: 1.45,
           ),
@@ -107,7 +108,7 @@ class HeroBanner extends StatelessWidget {
                   );
                 },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFE52E3D),
+              backgroundColor: context.colors.accent,
               foregroundColor: Colors.white,
               elevation: 0,
               shape: RoundedRectangleBorder(
@@ -147,24 +148,24 @@ class HeroBanner extends StatelessWidget {
                   );
                 },
             style: OutlinedButton.styleFrom(
-              backgroundColor: const Color(0xFF1B1B22),
-              foregroundColor: Colors.white,
+              backgroundColor: context.colors.surfaceAlt,
+              foregroundColor: context.colors.text,
               side: BorderSide.none,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(6),
               ),
             ),
-            child: const Row(
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.search, size: 20, color: Color(0xFFB0B0BD)),
+                Icon(Icons.search, size: 20, color: context.colors.textSoft),
                 SizedBox(width: 8),
                 Text(
                   'Search Cards',
                   style: TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: context.colors.text,
                   ),
                 ),
               ],

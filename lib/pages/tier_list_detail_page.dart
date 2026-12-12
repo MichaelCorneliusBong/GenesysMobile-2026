@@ -8,6 +8,7 @@ import '../widgets/async_states.dart';
 import '../widgets/list_tiles.dart';
 import '../widgets/network_art.dart';
 import 'archetype_detail_page.dart';
+import '../theme/app_theme.dart';
 
 class TierListDetailPage extends ConsumerWidget {
   final int tierListId;
@@ -26,11 +27,11 @@ class TierListDetailPage extends ConsumerWidget {
     final tierListAsync = ref.watch(tierListDetailProvider(tierListId));
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D11),
+      backgroundColor: context.colors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0D0D11),
+        backgroundColor: context.colors.background,
         elevation: 0,
-        foregroundColor: Colors.white,
+        foregroundColor: context.colors.text,
         title: const Text(
           'TIER LIST',
           style: TextStyle(
@@ -91,7 +92,7 @@ class _TierListBody extends StatelessWidget {
             height: 160,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFF22222B)),
+              border: Border.all(color: context.colors.border),
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(8),
@@ -106,8 +107,8 @@ class _TierListBody extends StatelessWidget {
         ],
         Text(
           tierList.name,
-          style: const TextStyle(
-            color: Colors.white,
+          style: TextStyle(
+            color: context.colors.text,
             fontSize: 22,
             fontWeight: FontWeight.bold,
           ),
@@ -116,8 +117,8 @@ class _TierListBody extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             stripHtml(tierList.description),
-            style: const TextStyle(
-              color: Color(0xFF9E9EA8),
+            style: TextStyle(
+              color: context.colors.textMuted,
               fontSize: 13,
               height: 1.5,
             ),
@@ -138,9 +139,9 @@ class _TierListBody extends StatelessWidget {
             return Container(
               margin: const EdgeInsets.only(bottom: 14),
               decoration: BoxDecoration(
-                color: const Color(0xFF14141A),
+                color: context.colors.surface,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFF22222B)),
+                border: Border.all(color: context.colors.border),
               ),
               child: Column(
                 children: [
@@ -193,8 +194,8 @@ class _TierListBody extends StatelessWidget {
                         const Spacer(),
                         Text(
                           '${items.length} archetypes',
-                          style: const TextStyle(
-                            color: Color(0xFF757582),
+                          style: TextStyle(
+                            color: context.colors.textMuted,
                             fontSize: 10,
                           ),
                         ),
@@ -224,7 +225,7 @@ class _TierListBody extends StatelessWidget {
                               width: 34,
                               height: 48,
                               decoration: BoxDecoration(
-                                color: const Color(0xFF0D0D11),
+                                color: context.colors.background,
                                 borderRadius: BorderRadius.circular(3),
                               ),
                               child: ClipRRect(
@@ -244,8 +245,8 @@ class _TierListBody extends StatelessWidget {
                                 children: [
                                   Text(
                                     archetype?.name ?? 'Unknown Archetype',
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: TextStyle(
+                                      color: context.colors.text,
                                       fontSize: 13,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -253,8 +254,8 @@ class _TierListBody extends StatelessWidget {
                                   const SizedBox(height: 2),
                                   Text(
                                     '${archetype?.decksCount ?? 0} deck lists',
-                                    style: const TextStyle(
-                                      color: Color(0xFF757582),
+                                    style: TextStyle(
+                                      color: context.colors.textMuted,
                                       fontSize: 10,
                                     ),
                                   ),
@@ -262,9 +263,9 @@ class _TierListBody extends StatelessWidget {
                               ),
                             ),
                             if (archetype != null)
-                              const Icon(
+                              Icon(
                                 Icons.chevron_right,
-                                color: Color(0xFF42424D),
+                                color: context.colors.textFaint,
                                 size: 18,
                               ),
                           ],

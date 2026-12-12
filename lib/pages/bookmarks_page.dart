@@ -6,6 +6,7 @@ import '../models/bookmark.dart';
 import '../widgets/header_section.dart';
 import 'deck_detail_page.dart';
 import 'shell_page.dart';
+import '../theme/app_theme.dart';
 
 class BookmarksPage extends StatefulWidget {
   const BookmarksPage({super.key});
@@ -80,11 +81,11 @@ class _BookmarksPageState extends State<BookmarksPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D11),
+      backgroundColor: context.colors.background,
       body: SafeArea(
         child: RefreshIndicator(
-          color: const Color(0xFFE52E3D),
-          backgroundColor: const Color(0xFF14141A),
+          color: context.colors.accent,
+          backgroundColor: context.colors.surface,
           onRefresh: _load,
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -96,30 +97,30 @@ class _BookmarksPageState extends State<BookmarksPage> {
               const SizedBox(height: 20),
               _buildBadge(),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'Bookmarked Decks',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: context.colors.text,
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Your saved deck lists for quick access.',
                 style: TextStyle(
-                  color: Color(0xFF9E9EA8),
+                  color: context.colors.textMuted,
                   fontSize: 13,
                 ),
               ),
               const SizedBox(height: 24),
               if (_loading)
-                const SizedBox(
+                SizedBox(
                   height: 220,
                   child: Center(
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Color(0xFFE52E3D),
+                      color: context.colors.accent,
                     ),
                   ),
                 )
@@ -145,9 +146,9 @@ class _BookmarksPageState extends State<BookmarksPage> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: const Color(0xFF421016),
+          color: context.colors.accentSurface,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFF8B1D28)),
+          border: Border.all(color: context.colors.accentBorder),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -155,16 +156,16 @@ class _BookmarksPageState extends State<BookmarksPage> {
             Container(
               width: 6,
               height: 6,
-              decoration: const BoxDecoration(
-                color: Color(0xFFE52E3D),
+              decoration: BoxDecoration(
+                color: context.colors.accent,
                 shape: BoxShape.circle,
               ),
             ),
             const SizedBox(width: 6),
-            const Text(
+            Text(
               'MY COLLECTION',
               style: TextStyle(
-                color: Color(0xFFE52E3D),
+                color: context.colors.accent,
                 fontSize: 10,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 0.5,
@@ -188,9 +189,9 @@ class _BookmarksPageState extends State<BookmarksPage> {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: const Color(0xFF14141A),
+          color: context.colors.surface,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: const Color(0xFF22222B)),
+          border: Border.all(color: context.colors.border),
         ),
         child: Row(
           children: [
@@ -198,12 +199,12 @@ class _BookmarksPageState extends State<BookmarksPage> {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: const Color(0xFF22222B),
+                color: context.colors.border,
                 borderRadius: BorderRadius.circular(6),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.style_outlined,
-                color: Color(0xFFE52E3D),
+                color: context.colors.accent,
                 size: 20,
               ),
             ),
@@ -216,18 +217,18 @@ class _BookmarksPageState extends State<BookmarksPage> {
                     deck.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: context.colors.text,
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                       height: 1.3,
                     ),
                   ),
                   const SizedBox(height: 3),
-                  const Text(
+                  Text(
                     'SAVED DECK',
                     style: TextStyle(
-                      color: Color(0xFF757582),
+                      color: context.colors.textMuted,
                       fontSize: 9,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.5,
@@ -236,9 +237,9 @@ class _BookmarksPageState extends State<BookmarksPage> {
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.chevron_right,
-              color: Color(0xFF757582),
+              color: context.colors.textMuted,
               size: 20,
             ),
           ],
@@ -252,33 +253,33 @@ class _BookmarksPageState extends State<BookmarksPage> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
       decoration: BoxDecoration(
-        color: const Color(0xFF14141A),
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFF22222B)),
+        border: Border.all(color: context.colors.border),
       ),
       child: Column(
         children: [
-          const Icon(
+          Icon(
             Icons.lock_outline,
-            color: Color(0xFFB0B0BD),
+            color: context.colors.textSoft,
             size: 30,
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'Login to View Bookmarks',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Colors.white,
+              color: context.colors.text,
               fontSize: 16,
               fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Bookmark tersimpan di akun GenesysMeta Anda.',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Color(0xFF9E9EA8),
+              color: context.colors.textMuted,
               fontSize: 12,
               height: 1.4,
             ),
@@ -293,7 +294,7 @@ class _BookmarksPageState extends State<BookmarksPage> {
                 if (mounted) _load();
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFE52E3D),
+                backgroundColor: context.colors.accent,
                 foregroundColor: Colors.white,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
@@ -320,9 +321,9 @@ class _BookmarksPageState extends State<BookmarksPage> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
       decoration: BoxDecoration(
-        color: const Color(0xFF14141A),
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFF22222B)),
+        border: Border.all(color: context.colors.border),
       ),
       child: Column(
         children: [
@@ -333,12 +334,12 @@ class _BookmarksPageState extends State<BookmarksPage> {
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF22222B),
+                  color: context.colors.border,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.bookmark_outline,
-                  color: Color(0xFFB0B0BD),
+                  color: context.colors.textSoft,
                   size: 24,
                 ),
               ),
@@ -348,8 +349,8 @@ class _BookmarksPageState extends State<BookmarksPage> {
                 child: Container(
                   width: 8,
                   height: 8,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFE52E3D),
+                  decoration: BoxDecoration(
+                    color: context.colors.accent,
                     shape: BoxShape.circle,
                   ),
                 ),
@@ -357,21 +358,21 @@ class _BookmarksPageState extends State<BookmarksPage> {
             ],
           ),
           const SizedBox(height: 20),
-          const Text(
+          Text(
             'No Bookmarks Yet',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Colors.white,
+              color: context.colors.text,
               fontSize: 16,
               fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Save your favorite decks to access them quickly later.',
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: Color(0xFF9E9EA8),
+              color: context.colors.textMuted,
               fontSize: 12,
               height: 1.4,
             ),
@@ -383,8 +384,8 @@ class _BookmarksPageState extends State<BookmarksPage> {
             child: OutlinedButton(
               onPressed: _openDecks,
               style: OutlinedButton.styleFrom(
-                foregroundColor: Colors.white,
-                side: const BorderSide(color: Color(0xFF2A2A35)),
+                foregroundColor: context.colors.text,
+                side: BorderSide(color: context.colors.borderStrong),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(6),
                 ),
@@ -409,17 +410,17 @@ class _BookmarksPageState extends State<BookmarksPage> {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: const Color(0xFF14141A),
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF3A1A1E)),
+        border: Border.all(color: context.colors.dangerBorder),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'GAGAL MEMUAT BOOKMARK',
             style: TextStyle(
-              color: Color(0xFFE52E3D),
+              color: context.colors.accent,
               fontSize: 11,
               fontWeight: FontWeight.w800,
               letterSpacing: 0.6,
@@ -428,8 +429,8 @@ class _BookmarksPageState extends State<BookmarksPage> {
           const SizedBox(height: 8),
           Text(
             _error ?? 'Terjadi kesalahan.',
-            style: const TextStyle(
-              color: Color(0xFF9E9EA8),
+            style: TextStyle(
+              color: context.colors.textMuted,
               fontSize: 12,
               height: 1.45,
             ),
@@ -438,8 +439,8 @@ class _BookmarksPageState extends State<BookmarksPage> {
           OutlinedButton(
             onPressed: _load,
             style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.white,
-              side: const BorderSide(color: Color(0xFF2A2A35)),
+              foregroundColor: context.colors.text,
+              side: BorderSide(color: context.colors.borderStrong),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(6),
               ),

@@ -6,6 +6,7 @@ import '../widgets/async_states.dart';
 import '../widgets/list_tiles.dart';
 import '../widgets/section_badge.dart';
 import 'article_detail_page.dart';
+import '../theme/app_theme.dart';
 
 class ArticlesPage extends ConsumerWidget {
   const ArticlesPage({super.key});
@@ -15,11 +16,11 @@ class ArticlesPage extends ConsumerWidget {
     final articlesAsync = ref.watch(articlesProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D11),
+      backgroundColor: context.colors.background,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0D0D11),
+        backgroundColor: context.colors.background,
         elevation: 0,
-        foregroundColor: Colors.white,
+        foregroundColor: context.colors.text,
         title: const Text(
           'ARTICLES',
           style: TextStyle(
@@ -30,8 +31,8 @@ class ArticlesPage extends ConsumerWidget {
         ),
       ),
       body: RefreshIndicator(
-        color: const Color(0xFFE52E3D),
-        backgroundColor: const Color(0xFF14141A),
+        color: context.colors.accent,
+        backgroundColor: context.colors.surface,
         onRefresh: () async {
           ref.invalidate(articlesProvider);
           await ref.read(articlesProvider.future);
@@ -44,19 +45,19 @@ class ArticlesPage extends ConsumerWidget {
           children: [
             const SectionBadge(label: 'COMMUNITY ARTICLES'),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'Latest Articles',
               style: TextStyle(
-                color: Colors.white,
+                color: context.colors.text,
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'News, analysis, and community write-ups about the Genesys Format.',
               style: TextStyle(
-                color: Color(0xFF9E9EA8),
+                color: context.colors.textMuted,
                 fontSize: 13,
                 height: 1.4,
               ),

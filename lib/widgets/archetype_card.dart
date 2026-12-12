@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/archetype.dart';
 import '../utils/text_utils.dart';
 import 'network_art.dart';
+import '../theme/app_theme.dart';
 
 class ArchetypeCard extends StatelessWidget {
   final Archetype archetype;
@@ -21,10 +22,10 @@ class ArchetypeCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: const Color(0xFF14141A),
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: const Color(0xFF22222B),
+          color: context.colors.border,
           width: 1,
         ),
       ),
@@ -34,8 +35,8 @@ class ArchetypeCard extends StatelessWidget {
           Container(
             height: 150,
             width: double.infinity,
-            decoration: const BoxDecoration(
-              color: Color(0xFF0D0D11),
+            decoration: BoxDecoration(
+              color: context.colors.background,
               borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(8),
                 topRight: Radius.circular(8),
@@ -63,7 +64,7 @@ class ArchetypeCard extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xE61D1D26),
+                      color: context.colors.overlay,
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
@@ -88,17 +89,17 @@ class ArchetypeCard extends StatelessWidget {
               children: [
                 Text(
                   archetype.name,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.colors.text,
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   'GENESYS META VERIFIED',
                   style: TextStyle(
-                    color: Color(0xFF6E6E7A),
+                    color: context.colors.textFaint,
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.8,
@@ -108,8 +109,8 @@ class ArchetypeCard extends StatelessWidget {
                   const SizedBox(height: 10),
                   Text(
                     excerpt(description, maxLength: 110),
-                    style: const TextStyle(
-                      color: Color(0xFF8E8E9A),
+                    style: TextStyle(
+                      color: context.colors.textMuted,
                       fontSize: 12,
                       height: 1.4,
                     ),
@@ -122,8 +123,8 @@ class ArchetypeCard extends StatelessWidget {
                   child: OutlinedButton(
                     onPressed: onViewDecks,
                     style: OutlinedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1F1F28),
-                      foregroundColor: Colors.white,
+                      backgroundColor: context.colors.chip,
+                      foregroundColor: context.colors.text,
                       side: BorderSide.none,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(6),

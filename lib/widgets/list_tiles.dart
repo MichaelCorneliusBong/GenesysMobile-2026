@@ -6,6 +6,7 @@ import '../models/guide.dart';
 import '../models/tier_list.dart';
 import '../utils/text_utils.dart';
 import 'network_art.dart';
+import '../theme/app_theme.dart';
 
 class DeckListTile extends StatelessWidget {
   final DeckModel deck;
@@ -48,8 +49,8 @@ class DeckListTile extends StatelessWidget {
                 if (showArchetype && deck.archetype != null) ...[
                   Text(
                     deck.archetype!.name.toUpperCase(),
-                    style: const TextStyle(
-                      color: Color(0xFFE52E3D),
+                    style: TextStyle(
+                      color: context.colors.accent,
                       fontSize: 9,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.6,
@@ -61,8 +62,8 @@ class DeckListTile extends StatelessWidget {
                   deck.name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.colors.text,
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),
@@ -74,7 +75,7 @@ class DeckListTile extends StatelessWidget {
                   children: [
                     _Chip(
                       label: '${deck.totalGenesysPoints} GP',
-                      color: const Color(0xFFFFC107),
+                      color: context.colors.gold,
                     ),
                     _Chip(label: deck.difficultyLabel),
                     if (deck.author != null)
@@ -87,8 +88,8 @@ class DeckListTile extends StatelessWidget {
                     tournament,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFF757582),
+                    style: TextStyle(
+                      color: context.colors.textMuted,
                       fontSize: 11,
                     ),
                   ),
@@ -96,7 +97,7 @@ class DeckListTile extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Icons.chevron_right, color: Color(0xFF42424D), size: 18),
+          Icon(Icons.chevron_right, color: context.colors.textFaint, size: 18),
         ],
       ),
     );
@@ -120,12 +121,12 @@ class GuideListTile extends StatelessWidget {
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: const Color(0xFF22222B),
+              color: context.colors.border,
               borderRadius: BorderRadius.circular(6),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.menu_book_outlined,
-              color: Color(0xFFB0B0BD),
+              color: context.colors.textSoft,
               size: 20,
             ),
           ),
@@ -137,8 +138,8 @@ class GuideListTile extends StatelessWidget {
                 if (guide.archetype != null)
                   Text(
                     guide.archetype!.name.toUpperCase(),
-                    style: const TextStyle(
-                      color: Color(0xFFE52E3D),
+                    style: TextStyle(
+                      color: context.colors.accent,
                       fontSize: 9,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.6,
@@ -149,8 +150,8 @@ class GuideListTile extends StatelessWidget {
                   guide.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.colors.text,
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),
@@ -161,8 +162,8 @@ class GuideListTile extends StatelessWidget {
                     excerpt(guide.description, maxLength: 100),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFF8E8E9A),
+                    style: TextStyle(
+                      color: context.colors.textMuted,
                       fontSize: 11,
                       height: 1.35,
                     ),
@@ -171,7 +172,7 @@ class GuideListTile extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Icons.chevron_right, color: Color(0xFF42424D), size: 18),
+          Icon(Icons.chevron_right, color: context.colors.textFaint, size: 18),
         ],
       ),
     );
@@ -210,8 +211,8 @@ class ArticleListTile extends StatelessWidget {
               children: [
                 Text(
                   'ARTICLE',
-                  style: const TextStyle(
-                    color: Color(0xFFE52E3D),
+                  style: TextStyle(
+                    color: context.colors.accent,
                     fontSize: 9,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.6,
@@ -222,8 +223,8 @@ class ArticleListTile extends StatelessWidget {
                   article.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.colors.text,
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),
@@ -231,7 +232,7 @@ class ArticleListTile extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Icons.chevron_right, color: Color(0xFF42424D), size: 18),
+          Icon(Icons.chevron_right, color: context.colors.textFaint, size: 18),
         ],
       ),
     );
@@ -258,9 +259,9 @@ class TierListCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFF14141A),
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF22222B)),
+        border: Border.all(color: context.colors.border),
       ),
       child: Material(
         color: Colors.transparent,
@@ -274,8 +275,8 @@ class TierListCard extends StatelessWidget {
               children: [
                 Text(
                   tierList.name,
-                  style: const TextStyle(
-                    color: Colors.white,
+                  style: TextStyle(
+                    color: context.colors.text,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
@@ -286,8 +287,8 @@ class TierListCard extends StatelessWidget {
                     excerpt(tierList.description, maxLength: 110),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xFF8E8E9A),
+                    style: TextStyle(
+                      color: context.colors.textMuted,
                       fontSize: 12,
                       height: 1.4,
                     ),
@@ -309,8 +310,8 @@ class TierListCard extends StatelessWidget {
                         ),
                         child: Text(
                           '$tier · ${tierList.itemsInTier(tier).length}',
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            color: context.colors.text,
                             fontSize: 10,
                             fontWeight: FontWeight.w800,
                           ),
@@ -318,9 +319,9 @@ class TierListCard extends StatelessWidget {
                       ),
                     ),
                     const Spacer(),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right,
-                      color: Color(0xFF42424D),
+                      color: context.colors.textFaint,
                       size: 18,
                     ),
                   ],
@@ -358,8 +359,8 @@ class TierListCard extends StatelessWidget {
                                 item.archetype?.name ?? '—',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Color(0xFF8E8E9A),
+                                style: TextStyle(
+                                  color: context.colors.textMuted,
                                   fontSize: 9,
                                 ),
                               ),
@@ -390,9 +391,9 @@ class _TileShell extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF14141A),
+        color: context.colors.surface,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xFF22222B)),
+        border: Border.all(color: context.colors.border),
       ),
       child: Material(
         color: Colors.transparent,
@@ -420,13 +421,13 @@ class _Chip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: color != null ? const Color(0xFF3B2A08) : const Color(0xFF1F1F28),
+        color: color != null ? context.colors.goldSurface : context.colors.chip,
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text(
         label,
         style: TextStyle(
-          color: color ?? const Color(0xFF8E8E9A),
+          color: color ?? context.colors.textMuted,
           fontSize: 10,
           fontWeight: FontWeight.w600,
         ),

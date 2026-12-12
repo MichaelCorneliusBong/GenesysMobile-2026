@@ -5,6 +5,7 @@ import 'decks_page.dart';
 import 'guides_page.dart';
 import 'home_page.dart';
 import 'tier_list_page.dart';
+import '../theme/app_theme.dart';
 
 class ShellPage extends StatefulWidget {
   static final ValueNotifier<int> activeTabNotifier = ValueNotifier<int>(0);
@@ -103,11 +104,11 @@ class _ShellPageState extends State<ShellPage> {
         ),
       ),
       bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: Color(0xFF0D0D11),
+        decoration: BoxDecoration(
+          color: context.colors.background,
           border: Border(
             top: BorderSide(
-              color: Color(0xFF1B1B24),
+              color: context.colors.border,
               width: 1,
             ),
           ),
@@ -119,7 +120,7 @@ class _ShellPageState extends State<ShellPage> {
             children: _navItems.map((item) {
               final isSelected = _currentIndex == item.index;
               final color =
-                  isSelected ? const Color(0xFFE52E3D) : const Color(0xFF757582);
+                  isSelected ? context.colors.accent : context.colors.textMuted;
 
               return InkWell(
                 onTap: () => _onTabSelected(item.index),
