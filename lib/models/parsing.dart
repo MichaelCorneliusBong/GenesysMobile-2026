@@ -1,6 +1,3 @@
-/// Helper parsing JSON GraphQL yang toleran terhadap nilai null/tipe campuran.
-library;
-
 int? asInt(dynamic value) {
   if (value == null) return null;
   if (value is int) return value;

@@ -1,7 +1,3 @@
-/// Dokumen GraphQL yang dipakai aplikasi.
-///
-/// Semua query mengikuti skema Strawberry di `api/` (read-only).
-/// Field ditulis camelCase sesuai skema, bukan nama kolom database.
 class GqlQueries {
   const GqlQueries._();
 

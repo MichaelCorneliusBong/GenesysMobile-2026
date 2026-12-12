@@ -5,7 +5,6 @@ import 'package:http/http.dart' as http;
 
 import '../config/api_config.dart';
 
-/// Error GraphQL / jaringan yang membawa pesan siap tampil ke UI.
 class GraphqlException implements Exception {
   final String message;
   final int? statusCode;
@@ -16,9 +15,6 @@ class GraphqlException implements Exception {
   String toString() => message;
 }
 
-/// Client GraphQL minimal (POST JSON) untuk endpoint Strawberry FastAPI.
-///
-/// API bersifat read-only, jadi hanya query yang didukung di sini.
 class GraphqlClient {
   GraphqlClient({
     http.Client? httpClient,

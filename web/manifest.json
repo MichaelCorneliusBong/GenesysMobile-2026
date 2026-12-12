@@ -1,6 +1,6 @@
 {
-    "name": "genesysmobile_2026",
-    "short_name": "genesysmobile_2026",
+    "name": "GenesysMeta",
+    "short_name": "GenesysMeta",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

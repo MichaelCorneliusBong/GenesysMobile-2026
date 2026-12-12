@@ -1,6 +1,3 @@
-/// Utilitas kecil untuk memproses konten HTML dari Filament.
-library;
-
 const Map<String, String> _entities = {
   '&nbsp;': ' ',
   '&amp;': '&',
@@ -22,7 +19,6 @@ String decodeEntities(String input) {
   return result;
 }
 
-/// Membuang tag HTML dan menyisakan teks polos (untuk excerpt/ringkasan).
 String stripHtml(String? input) {
   if (input == null || input.isEmpty) return '';
   final withoutImages =
@@ -47,7 +43,6 @@ String excerpt(String? html, {int maxLength = 140}) {
   return '${cut.substring(0, lastSpace > 40 ? lastSpace : cut.length).trim()}…';
 }
 
-/// Estimasi waktu baca (±200 kata per menit), minimal 1 menit.
 String readingTime(String? html) {
   final wordCount = stripHtml(html)
       .split(RegExp(r'\s+'))

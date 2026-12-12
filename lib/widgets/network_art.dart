@@ -1,10 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-/// Gambar jaringan dengan cache disk + placeholder konsisten.
-///
-/// `local_image`, `thumbnail`, dan `featured_card` bisa null di backend,
-/// jadi widget ini selalu punya fallback "NO IMAGE".
 class NetworkArt extends StatelessWidget {
   final String? url;
   final BoxFit fit;

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../data/auth_repository.dart';
 
 class HeaderSection extends StatelessWidget {
@@ -13,24 +14,36 @@ class HeaderSection extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        RichText(
-          text: const TextSpan(
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w900,
-              letterSpacing: 0.5,
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SvgPicture.asset(
+              'assets/images/genesysmeta_logo.svg',
+              width: 32,
+              height: 32,
+              semanticsLabel: 'GenesysMeta',
             ),
-            children: [
-              TextSpan(
-                text: 'GENESYS',
-                style: TextStyle(color: Colors.white),
+            const SizedBox(width: 10),
+            RichText(
+              text: const TextSpan(
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 0.5,
+                ),
+                children: [
+                  TextSpan(
+                    text: 'GENESYS',
+                    style: TextStyle(color: Colors.white),
+                  ),
+                  TextSpan(
+                    text: 'META',
+                    style: TextStyle(color: Color(0xFFE52E3D)),
+                  ),
+                ],
               ),
-              TextSpan(
-                text: 'META',
-                style: TextStyle(color: Color(0xFFE52E3D)),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
         ListenableBuilder(
           listenable: authRepo,

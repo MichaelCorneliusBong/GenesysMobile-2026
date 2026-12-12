@@ -79,7 +79,6 @@ class _CardsPageState extends ConsumerState<CardsPage> {
     super.dispose();
   }
 
-  /// Urutan tipe yang sama dengan halaman kartu di web GenesysMeta.
   static const List<String> _typeOrder = [
     'normal',
     'ritual',

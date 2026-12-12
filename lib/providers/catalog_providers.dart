@@ -17,10 +17,6 @@ final catalogRepositoryProvider = Provider<CatalogRepository>((ref) {
   return CatalogRepository(ref.watch(graphqlClientProvider));
 });
 
-// ---------------------------------------------------------------------------
-// Cards
-// ---------------------------------------------------------------------------
-
 final cardsProvider = FutureProvider.autoDispose<List<CardModel>>((ref) {
   return ref.watch(catalogRepositoryProvider).fetchCards();
 });
@@ -35,16 +31,11 @@ final cardSynergyProvider =
   return ref.watch(catalogRepositoryProvider).fetchCardSynergy(id);
 });
 
-// ---------------------------------------------------------------------------
-// Decks & archetypes
-// ---------------------------------------------------------------------------
-
 final archetypesProvider =
     FutureProvider.autoDispose<List<Archetype>>((ref) {
   return ref.watch(catalogRepositoryProvider).fetchArchetypes();
 });
 
-/// Semua deck aktif; isi [archetypeSlug] untuk membatasi ke satu archetype.
 final decksProvider =
     FutureProvider.autoDispose.family<List<DeckModel>, String?>(
         (ref, archetypeSlug) {
@@ -57,10 +48,6 @@ final deckDetailProvider =
     FutureProvider.autoDispose.family<DeckModel?, int>((ref, id) {
   return ref.watch(catalogRepositoryProvider).fetchDeck(id);
 });
-
-// ---------------------------------------------------------------------------
-// Guides & articles
-// ---------------------------------------------------------------------------
 
 final guidesProvider = FutureProvider.autoDispose<List<GuideModel>>((ref) {
   return ref.watch(catalogRepositoryProvider).fetchGuides();
@@ -79,10 +66,6 @@ final articleDetailProvider =
     FutureProvider.autoDispose.family<ArticleModel?, String>((ref, slug) {
   return ref.watch(catalogRepositoryProvider).fetchArticle(slug);
 });
-
-// ---------------------------------------------------------------------------
-// Tier lists & home
-// ---------------------------------------------------------------------------
 
 final tierListsProvider =
     FutureProvider.autoDispose<List<TierListModel>>((ref) {

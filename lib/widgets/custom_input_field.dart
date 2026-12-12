@@ -5,6 +5,7 @@ class CustomInputField extends StatefulWidget {
   final String hintText;
   final IconData prefixIcon;
   final bool isPassword;
+  final bool readOnly;
   final TextEditingController controller;
   final String? Function(String?)? validator;
   final TextInputType keyboardType;
@@ -16,6 +17,7 @@ class CustomInputField extends StatefulWidget {
     required this.prefixIcon,
     required this.controller,
     this.isPassword = false,
+    this.readOnly = false,
     this.validator,
     this.keyboardType = TextInputType.text,
   });
@@ -44,6 +46,7 @@ class _CustomInputFieldState extends State<CustomInputField> {
         const SizedBox(height: 6),
         TextFormField(
           controller: widget.controller,
+          readOnly: widget.readOnly,
           obscureText: widget.isPassword ? _obscureText : false,
           keyboardType: widget.keyboardType,
           style: const TextStyle(color: Colors.white, fontSize: 14),

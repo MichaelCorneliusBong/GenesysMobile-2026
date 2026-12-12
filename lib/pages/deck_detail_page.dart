@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/auth_repository.dart';
+import '../data/bookmark_repository.dart';
 import '../models/deck.dart';
 import '../providers/catalog_providers.dart';
 import '../utils/text_utils.dart';
@@ -9,7 +13,7 @@ import '../widgets/html_content.dart';
 import '../widgets/network_art.dart';
 import 'card_detail_page.dart';
 
-class DeckDetailPage extends ConsumerWidget {
+class DeckDetailPage extends ConsumerStatefulWidget {
   final int deckId;
   final DeckModel? initialDeck;
 
@@ -20,8 +24,70 @@ class DeckDetailPage extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final deckAsync = ref.watch(deckDetailProvider(deckId));
+  ConsumerState<DeckDetailPage> createState() => _DeckDetailPageState();
+}
+
+class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
+  final AuthRepository _authRepo = AuthRepository();
+  late final BookmarkRepository _bookmarkRepo =
+      BookmarkRepository(_authRepo.session);
+
+  bool _bookmarked = false;
+  bool _bookmarkBusy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_loadBookmark());
+  }
+
+  Future<void> _loadBookmark() async {
+    if (!_authRepo.isLoggedIn) return;
+    try {
+      final ids = await _bookmarkRepo.fetchBookmarkIds();
+      if (!mounted) return;
+      setState(() => _bookmarked = ids.contains(widget.deckId));
+    } on BookmarkException {
+      return;
+    }
+  }
+
+  Future<void> _toggleBookmark() async {
+    if (_bookmarkBusy) return;
+
+    if (!_authRepo.isLoggedIn) {
+      await Navigator.pushNamed(context, '/login');
+      if (!mounted || !_authRepo.isLoggedIn) return;
+      await _loadBookmark();
+      return;
+    }
+
+    setState(() => _bookmarkBusy = true);
+    try {
+      final saved = await _bookmarkRepo.toggleBookmark(widget.deckId);
+      if (!mounted) return;
+      setState(() => _bookmarked = saved);
+      _showSnack(saved ? 'Deck disimpan ke bookmark.' : 'Bookmark dihapus.');
+    } on BookmarkException catch (error) {
+      if (!mounted) return;
+      _showSnack(error.message);
+    } finally {
+      if (mounted) setState(() => _bookmarkBusy = false);
+    }
+  }
+
+  void _showSnack(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final deckAsync = ref.watch(deckDetailProvider(widget.deckId));
 
     return Scaffold(
       backgroundColor: const Color(0xFF0D0D11),
@@ -37,20 +103,43 @@ class DeckDetailPage extends ConsumerWidget {
             letterSpacing: 1,
           ),
         ),
+        actions: [
+          IconButton(
+            onPressed: _bookmarkBusy ? null : _toggleBookmark,
+            tooltip: _bookmarked ? 'Hapus bookmark' : 'Simpan deck',
+            icon: _bookmarkBusy
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Color(0xFFE52E3D),
+                    ),
+                  )
+                : Icon(
+                    _bookmarked
+                        ? Icons.bookmark
+                        : Icons.bookmark_outline,
+                    color: _bookmarked
+                        ? const Color(0xFFE52E3D)
+                        : Colors.white,
+                  ),
+          ),
+        ],
       ),
       body: deckAsync.when(
-        loading: () => initialDeck != null
-            ? _DeckBody(deck: initialDeck!, refreshing: true)
+        loading: () => widget.initialDeck != null
+            ? _DeckBody(deck: widget.initialDeck!, refreshing: true)
             : const LoadingBlock(height: 320, label: 'MEMUAT DECK...'),
         error: (error, _) => Padding(
           padding: const EdgeInsets.all(16),
           child: ErrorStateCard(
             error: error,
-            onRetry: () => ref.invalidate(deckDetailProvider(deckId)),
+            onRetry: () => ref.invalidate(deckDetailProvider(widget.deckId)),
           ),
         ),
         data: (deck) {
-          final data = deck ?? initialDeck;
+          final data = deck ?? widget.initialDeck;
           if (data == null) {
             return const Padding(
               padding: EdgeInsets.all(16),

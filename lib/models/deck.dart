@@ -30,7 +30,6 @@ enum DeckCardRole {
   }
 }
 
-/// Satu baris deck list (kartu + quantity + role).
 class DeckCardEntry {
   final int id;
   final int quantity;
@@ -123,8 +122,6 @@ class DeckModel {
     }
   }
 
-  /// Total GP dihitung ulang dari kartu main + extra bila detail tersedia.
-  /// Memakai nilai dari server jika belum ada kartu yang dimuat.
   int get computedGenesysPoints {
     final mainAndExtra = deckCards.where(
       (entry) => entry.role != DeckCardRole.side && entry.card != null,

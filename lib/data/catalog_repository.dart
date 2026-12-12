@@ -8,10 +8,6 @@ import '../models/guide.dart';
 import '../models/parsing.dart';
 import '../models/tier_list.dart';
 
-/// Akses data katalog GenesysMeta melalui GraphQL.
-///
-/// Backend tidak memfilter status konten (deck `is_active`, artikel `draft`,
-/// tier list `is_active`), jadi filter dilakukan di sini secara konsisten.
 class CatalogRepository {
   CatalogRepository(this._client);
 
@@ -152,14 +148,12 @@ class CatalogRepository {
     return tierList.isActive ? tierList : null;
   }
 
-  /// Daftar kartu unik untuk kuis GP (10 soal acak).
   Future<List<CardModel>> fetchQuizCards({int count = 10}) async {
     final cards = await fetchCards();
     final pool = List<CardModel>.from(cards)..shuffle();
     return pool.take(count).toList();
   }
 
-  /// Dipakai halaman home: gabungan konten terbaru.
   Future<HomeFeed> fetchHomeFeed() async {
     final results = await Future.wait([
       fetchTierLists(),
@@ -184,7 +178,6 @@ class CatalogRepository {
   }
 }
 
-/// Data ringkas untuk halaman Home.
 class HomeFeed {
   final TierListModel? tierList;
   final List<DeckModel> latestDecks;

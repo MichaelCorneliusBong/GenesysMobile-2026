@@ -2,7 +2,6 @@ import '../config/api_config.dart';
 import 'deck.dart';
 import 'parsing.dart';
 
-/// Satu kartu Genesys beserta nilai GP dan statistik hasil parsing `raw_data`.
 class CardModel {
   final int id;
   final int? ygoprodeckId;
@@ -61,8 +60,6 @@ class CardModel {
     );
   }
 
-  /// URL gambar absolut. Utamakan `imageUrl` (YGOPRODeck) karena file
-  /// `/storage` di server bisa belum tersedia; fallback ke gambar lokal.
   String? get imageLink {
     final remote = ApiConfig.resolveImage(imageUrl);
     if (remote != null) return remote;
@@ -97,7 +94,6 @@ class CardModel {
   }
 }
 
-/// Kartu yang sering muncul bersama kartu lain di deck yang sama.
 class CardSynergy {
   final CardModel card;
   final int synergyCount;

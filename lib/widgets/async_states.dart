@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../api/graphql_client.dart';
 import 'empty_state_card.dart';
 
-/// Pesan error koneksi/GraphQL dengan tombol coba lagi.
 class ErrorStateCard extends StatelessWidget {
   final Object error;
   final VoidCallback? onRetry;
@@ -76,7 +75,6 @@ class ErrorStateCard extends StatelessWidget {
   }
 }
 
-/// Placeholder loading sederhana untuk area konten.
 class LoadingBlock extends StatelessWidget {
   final double height;
   final String? label;

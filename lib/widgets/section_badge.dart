@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Pill merah kecil yang dipakai sebagai label di atas judul halaman.
 class SectionBadge extends StatelessWidget {
   final String label;
   final bool showDot;

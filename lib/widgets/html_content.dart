@@ -2,9 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../utils/text_utils.dart';
 
-/// Render HTML sederhana (output Filament RichEditor) tanpa dependency
-/// tambahan. Mendukung paragraf, heading, list, bold/italic/underline,
-/// link, code, dan line break. Gambar diabaikan.
 class HtmlContent extends StatelessWidget {
   final String? html;
   final TextStyle? style;

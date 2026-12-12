@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/auth_repository.dart';
 import '../widgets/custom_input_field.dart';
+import 'otp_page.dart';
 import '../widgets/header_section.dart';
 
 class LoginPage extends StatefulWidget {
@@ -12,9 +13,12 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController(text: 'alexturner@gmail.com');
-  final _passwordController = TextEditingController(text: 'password123');
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
   final AuthRepository _authRepo = AuthRepository();
+
+  bool _isSubmitting = false;
+  String? _errorMessage;
 
   @override
   void dispose() {
@@ -23,18 +27,57 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  void _submitLogin() {
-    final email = _emailController.text.trim();
-    _authRepo.loginDirect(email: email.isNotEmpty ? email : 'alexturner@gmail.com');
+  Future<void> _submitLogin() async {
+    if (_isSubmitting) return;
+    setState(() => _errorMessage = null);
+    if (!_formKey.currentState!.validate()) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Welcome back, ${_authRepo.currentUser?.name ?? 'Alex Turner'}!'),
-        backgroundColor: const Color(0xFF1B1B24),
-        duration: const Duration(seconds: 2),
-      ),
-    );
-    Navigator.pop(context);
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+
+    setState(() => _isSubmitting = true);
+    try {
+      await _authRepo.login(
+        email,
+        password,
+        remember: _authRepo.rememberMe,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Welcome back, ${_authRepo.currentUser?.name ?? 'Duelist'}!',
+          ),
+          backgroundColor: const Color(0xFF1B1B24),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+      Navigator.pop(context);
+    } on OtpRequiredException catch (error) {
+      if (!mounted) return;
+      final verified = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(builder: (_) => OtpPage(email: error.email)),
+      );
+      if (!mounted) return;
+      if (verified == true) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Welcome back, ${_authRepo.currentUser?.name ?? 'Duelist'}!',
+            ),
+            backgroundColor: const Color(0xFF1B1B24),
+            duration: const Duration(seconds: 2),
+          ),
+        );
+        Navigator.pop(context);
+      }
+    } on AuthException catch (error) {
+      if (!mounted) return;
+      setState(() => _errorMessage = error.message);
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
   }
 
   @override
@@ -107,12 +150,54 @@ class _LoginPageState extends State<LoginPage> {
               key: _formKey,
               child: Column(
                 children: [
+                  if (_errorMessage != null) ...[
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF2A1216),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: const Color(0xFF5C1B23)),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(
+                            Icons.error_outline,
+                            color: Color(0xFFE52E3D),
+                            size: 16,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              _errorMessage!,
+                              style: const TextStyle(
+                                color: Color(0xFFF3A0A8),
+                                fontSize: 12,
+                                height: 1.4,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                   CustomInputField(
                     label: 'Email',
-                    hintText: 'alexturner@gmail.com',
+                    hintText: 'you@example.com',
                     prefixIcon: Icons.email_outlined,
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Email cannot be empty';
+                      }
+                      if (!value.contains('@')) {
+                        return 'Invalid email format';
+                      }
+                      return null;
+                    },
                   ),
                   const SizedBox(height: 16),
                   CustomInputField(
@@ -121,6 +206,12 @@ class _LoginPageState extends State<LoginPage> {
                     prefixIcon: Icons.lock_outlined,
                     isPassword: true,
                     controller: _passwordController,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return 'Password cannot be empty';
+                      }
+                      return null;
+                    },
                   ),
                   const SizedBox(height: 12),
                   ListenableBuilder(
@@ -155,30 +246,40 @@ class _LoginPageState extends State<LoginPage> {
                     width: double.infinity,
                     height: 48,
                     child: ElevatedButton(
-                      onPressed: _submitLogin,
+                      onPressed: _isSubmitting ? null : _submitLogin,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFFE52E3D),
                         foregroundColor: Colors.white,
+                        disabledBackgroundColor: const Color(0xFF5C1B23),
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(6),
                         ),
                       ),
-                      child: const Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.login, size: 18),
-                          SizedBox(width: 8),
-                          Text(
-                            'LOGIN',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 0.5,
+                      child: _isSubmitting
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.login, size: 18),
+                                SizedBox(width: 8),
+                                Text(
+                                  'LOGIN',
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                    letterSpacing: 0.5,
+                                  ),
+                                ),
+                              ],
                             ),
-                          ),
-                        ],
-                      ),
                     ),
                   ),
                   const SizedBox(height: 20),
