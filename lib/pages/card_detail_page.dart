@@ -206,6 +206,7 @@ class _CardDetailBody extends ConsumerWidget {
                               borderRadius: BorderRadius.circular(6),
                               child: NetworkArt(
                                 url: item.card.imageLink,
+                                fit: BoxFit.contain,
                                 iconSize: 18,
                                 showLabel: false,
                               ),

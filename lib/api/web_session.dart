@@ -182,7 +182,7 @@ class WebSession {
     }
 
     throw const WebSessionException(
-      'Server melakukan terlalu banyak pengalihan.',
+      'The server redirected too many times. Please try again.',
     );
   }
 

@@ -29,28 +29,24 @@ class BookmarkRepository {
     return _parseDecks(page.body);
   }
 
-  Future<Set<int>> fetchBookmarkIds() async {
+  Future<Set<String>> fetchBookmarkSlugs() async {
     final decks = await fetchBookmarks();
-    return decks.map((deck) => deck.id).toSet();
+    return decks.map((deck) => deck.slug).toSet();
   }
 
-  Future<bool> toggleBookmark(int deckId) async {
-    final deckPage = await _session.get('/decks/$deckId');
-    if (deckPage.url.path == '/login') {
-      throw const BookmarkException('Please log in to bookmark decks.');
-    }
-    if (deckPage.statusCode == 404) {
-      throw const BookmarkException('Deck not found.');
+  Future<bool> toggleBookmark(String slug) async {
+    if (slug.isEmpty) {
+      throw const BookmarkException('This deck can not be bookmarked.');
     }
 
-    final token = _extractToken(deckPage.body);
+    final token = await _csrfToken();
     if (token == null) {
       throw const BookmarkException(
-        'Deck page could not be read. Please try again.',
+        'Bookmark page could not be read. Please try again.',
       );
     }
 
-    final response = await _session.postForm('/bookmark/$deckId', {
+    final response = await _session.postForm('/bookmark/$slug', {
       '_token': token,
     });
     if (response.statusCode == 419) {
@@ -59,7 +55,7 @@ class BookmarkRepository {
       );
     }
     if (response.statusCode == 404) {
-      throw const BookmarkException('Deck not found.');
+      throw const BookmarkException('This deck was not found.');
     }
     if (response.statusCode >= 500) {
       throw BookmarkException(
@@ -67,45 +63,60 @@ class BookmarkRepository {
       );
     }
 
-    final ids = await fetchBookmarkIds();
-    return ids.contains(deckId);
+    final slugs = await fetchBookmarkSlugs();
+    return slugs.contains(slug);
+  }
+
+  Future<String?> _csrfToken() async {
+    final page = await _session.get('/bookmarks');
+    if (page.url.path == '/login') {
+      throw const BookmarkException('Please log in to bookmark decks.');
+    }
+    return _extractMetaToken(page.body) ?? _extractToken(page.body);
   }
 
   List<BookmarkDeck> _parseDecks(String html) {
     final pattern = RegExp(
-      r'<a[^>]+href="[^"]*/decks/(\d+)"[^>]*>(.*?)</a>',
+      r'<h2[^>]*>(.*?)</h2>(.*?)href="[^"]*/deck/([^"/?]+)"',
       caseSensitive: false,
       dotAll: true,
     );
-    final decks = <int, BookmarkDeck>{};
+    final paragraph = RegExp(
+      r'<p[^>]*>(.*?)</p>',
+      caseSensitive: false,
+      dotAll: true,
+    );
+    final decks = <String, BookmarkDeck>{};
 
     for (final match in pattern.allMatches(html)) {
-      final id = int.tryParse(match.group(1) ?? '');
-      if (id == null) continue;
+      final slug = match.group(3)?.trim() ?? '';
+      final name = _clean(match.group(1) ?? '');
+      if (slug.isEmpty || name.isEmpty) continue;
 
-      final inner = match.group(2) ?? '';
-      final heading = RegExp(
-        r'<h[1-4][^>]*>(.*?)</h[1-4]>',
-        caseSensitive: false,
-        dotAll: true,
-      ).firstMatch(inner);
-      final title = RegExp(
-        r'title="([^"]+)"',
-        caseSensitive: false,
-      ).firstMatch(inner);
+      final archetypeMatch = paragraph.firstMatch(match.group(2) ?? '');
+      final archetype =
+          archetypeMatch == null ? '' : _clean(archetypeMatch.group(1) ?? '');
 
-      var name = heading != null
-          ? stripHtml(heading.group(1))
-          : title != null
-              ? decodeEntities(title.group(1) ?? '')
-              : stripHtml(inner).split('\n').first;
-      name = name.replaceAll(RegExp(r'\s+'), ' ').trim();
-      if (name.isEmpty || name.toLowerCase() == 'decks') continue;
-
-      decks.putIfAbsent(id, () => BookmarkDeck(id: id, name: name));
+      decks.putIfAbsent(
+        slug,
+        () => BookmarkDeck(slug: slug, name: name, archetype: archetype),
+      );
     }
 
     return decks.values.toList();
+  }
+
+  String _clean(String value) {
+    return stripHtml(value).replaceAll(RegExp(r'\s+'), ' ').trim();
+  }
+
+  String? _extractMetaToken(String html) {
+    final match = RegExp(
+      r'<meta[^>]+name="csrf-token"[^>]+content="([^"]+)"',
+      caseSensitive: false,
+    ).firstMatch(html);
+    final token = match?.group(1)?.trim();
+    return (token == null || token.isEmpty) ? null : token;
   }
 
   String? _extractToken(String html) {

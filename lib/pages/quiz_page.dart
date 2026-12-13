@@ -22,6 +22,7 @@ class _QuizPageState extends State<QuizPage> {
   List<QuizQuestion> _questions = const [];
   final Map<String, String> _answers = {};
   QuizResult? _result;
+  String? _resultNote;
   String? _error;
   bool _loading = false;
   bool _submitting = false;
@@ -45,6 +46,7 @@ class _QuizPageState extends State<QuizPage> {
       _loading = true;
       _error = null;
       _result = null;
+      _resultNote = null;
       _answers.clear();
       _showMissing = false;
     });
@@ -89,6 +91,7 @@ class _QuizPageState extends State<QuizPage> {
       if (!mounted) return;
       setState(() {
         _result = result;
+        _resultNote = null;
         _questions = const [];
         _submitting = false;
       });
@@ -97,7 +100,13 @@ class _QuizPageState extends State<QuizPage> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = error.message;
+        _result = const QuizResult(
+          headline: 'Quiz Finished',
+          score: -1,
+          total: 0,
+        );
+        _resultNote = error.message;
+        _questions = const [];
       });
     }
   }
@@ -107,6 +116,7 @@ class _QuizPageState extends State<QuizPage> {
       _questions = const [];
       _answers.clear();
       _result = null;
+      _resultNote = null;
       _error = null;
       _showMissing = false;
     });
@@ -462,88 +472,153 @@ class _QuizPageState extends State<QuizPage> {
   }
 
   Widget _buildResult(QuizResult result) {
-    final perfect = result.score == result.total;
+    final hasScore = result.score >= 0 && result.total > 0;
+    final perfect = hasScore && result.score == result.total;
+    final accent = context.colors.accent;
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 36),
+      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 30),
       decoration: BoxDecoration(
         color: context.colors.surface,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: perfect ? context.colors.goldBorder : context.colors.border,
-        ),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.colors.border),
       ),
       child: Column(
         children: [
-          Icon(
-            perfect ? Icons.workspace_premium : Icons.emoji_events_outlined,
-            color: perfect ? context.colors.gold : context.colors.accent,
-            size: 52,
+          Container(
+            width: 76,
+            height: 76,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: accent.withValues(alpha: 0.12),
+              border: Border.all(color: accent, width: 2),
+            ),
+            child: Icon(
+              perfect ? Icons.workspace_premium : Icons.emoji_events,
+              color: accent,
+              size: 38,
+            ),
+          ),
+          const SizedBox(height: 12),
+          RichText(
+            text: TextSpan(
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 1.2,
+              ),
+              children: [
+                TextSpan(
+                  text: 'GENESYS',
+                  style: TextStyle(color: context.colors.text),
+                ),
+                TextSpan(
+                  text: 'META',
+                  style: TextStyle(color: accent),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 14),
           Text(
             result.headline.toUpperCase(),
             textAlign: TextAlign.center,
             style: TextStyle(
-              color:
-                  perfect ? context.colors.gold : context.colors.accent,
-              fontSize: 26,
+              color: context.colors.text,
+              fontSize: 22,
               fontWeight: FontWeight.w900,
-              letterSpacing: 0.5,
-            ),
-          ),
-          const SizedBox(height: 26),
-          Text(
-            'YOUR SCORE',
-            style: TextStyle(
-              color: context.colors.textMuted,
-              fontSize: 10,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 1,
+              letterSpacing: 0.6,
             ),
           ),
           const SizedBox(height: 6),
-          RichText(
-            text: TextSpan(
-              children: [
-                TextSpan(
-                  text: '${result.score}',
-                  style: TextStyle(
-                    color: context.colors.text,
-                    fontSize: 52,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                TextSpan(
-                  text: ' / ${result.total}',
-                  style: TextStyle(
-                    color: context.colors.textMuted,
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
+          Text(
+            perfect
+                ? 'Flawless run. Every answer is correct.'
+                : 'Your answers have been submitted.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: context.colors.textMuted,
+              fontSize: 12,
+              height: 1.45,
             ),
           ),
-          const SizedBox(height: 30),
+          const SizedBox(height: 24),
+          if (hasScore) ...[
+            Text(
+              'YOUR SCORE',
+              style: TextStyle(
+                color: context.colors.textMuted,
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1,
+              ),
+            ),
+            const SizedBox(height: 6),
+            RichText(
+              text: TextSpan(
+                children: [
+                  TextSpan(
+                    text: '${result.score}',
+                    style: TextStyle(
+                      color: context.colors.text,
+                      fontSize: 52,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  TextSpan(
+                    text: ' / ${result.total}',
+                    style: TextStyle(
+                      color: context.colors.textMuted,
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ] else
+            Text(
+              'The score is not shown here. Open your profile to see the latest quiz result.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: context.colors.textMuted,
+                fontSize: 12,
+                height: 1.45,
+              ),
+            ),
+          if (_resultNote != null) ...[
+            const SizedBox(height: 14),
+            Text(
+              _resultNote!,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: context.colors.textFaint,
+                fontSize: 11,
+                height: 1.45,
+              ),
+            ),
+          ],
+          const SizedBox(height: 26),
           SizedBox(
             width: double.infinity,
-            height: 46,
-            child: ElevatedButton(
-              onPressed: _startQuiz,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: context.colors.accent,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(6),
-                ),
-              ),
-              child: const Text(
-                'PLAY AGAIN',
+            height: 48,
+            child: ElevatedButton.icon(
+              onPressed: _openProfile,
+              icon: const Icon(Icons.person_outline, size: 18),
+              label: const Text(
+                'VIEW MY PROFILE',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 0.5,
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: accent,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
                 ),
               ),
             ),
@@ -551,31 +626,49 @@ class _QuizPageState extends State<QuizPage> {
           const SizedBox(height: 10),
           SizedBox(
             width: double.infinity,
-            height: 46,
-            child: OutlinedButton(
-              onPressed: () {
-                _reset();
-              },
-              style: OutlinedButton.styleFrom(
-                foregroundColor: context.colors.text,
-                side: BorderSide(color: context.colors.borderStrong),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(6),
-                ),
-              ),
-              child: const Text(
-                'BACK TO QUIZ HOME',
+            height: 48,
+            child: OutlinedButton.icon(
+              onPressed: _startQuiz,
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text(
+                'PLAY AGAIN',
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                   letterSpacing: 0.5,
                 ),
               ),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: context.colors.text,
+                side: BorderSide(color: context.colors.borderStrong),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 2),
+          TextButton(
+            onPressed: _reset,
+            style: TextButton.styleFrom(
+              foregroundColor: context.colors.textMuted,
+            ),
+            child: const Text(
+              'BACK TO QUIZ HOME',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 0.5,
+              ),
             ),
           ),
         ],
       ),
     );
+  }
+
+  void _openProfile() {
+    Navigator.pushNamed(context, '/profile');
   }
 
   Widget _buildError() {

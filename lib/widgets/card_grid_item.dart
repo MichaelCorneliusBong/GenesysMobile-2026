@@ -36,53 +36,53 @@ class CardGridItem extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    ClipRRect(
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(8),
-                        topRight: Radius.circular(8),
-                      ),
-                      child: NetworkArt(
-                        url: card.imageLink,
-                        fit: BoxFit.cover,
-                        iconSize: 26,
-                      ),
-                    ),
-                    Positioned(
-                      top: 8,
-                      left: 8,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(6, 6, 6, 0),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(6),
+                        child: NetworkArt(
+                          url: card.imageLink,
+                          fit: BoxFit.contain,
+                          iconSize: 26,
                         ),
-                        decoration: BoxDecoration(
-                          color: hasGp
-                              ? context.colors.goldSurface
-                              : context.colors.chip,
-                          borderRadius: BorderRadius.circular(4),
-                          border: hasGp
-                              ? Border.all(
-                                  color: context.colors.goldBorder
-                                      .withValues(alpha: 0.5),
-                                )
-                              : null,
-                        ),
-                        child: Text(
-                          '${card.genesysPoints} GP',
-                          style: TextStyle(
+                      ),
+                      Positioned(
+                        top: 4,
+                        left: 4,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
                             color: hasGp
-                                ? context.colors.gold
-                                : context.colors.textMuted,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
+                                ? context.colors.goldSurface
+                                : context.colors.chip,
+                            borderRadius: BorderRadius.circular(4),
+                            border: hasGp
+                                ? Border.all(
+                                    color: context.colors.goldBorder
+                                        .withValues(alpha: 0.5),
+                                  )
+                                : null,
+                          ),
+                          child: Text(
+                            '${card.genesysPoints} GP',
+                            style: TextStyle(
+                              color: hasGp
+                                  ? context.colors.gold
+                                  : context.colors.textMuted,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               Padding(

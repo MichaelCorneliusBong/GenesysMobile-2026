@@ -25,7 +25,7 @@ class CardFilters {
     this.level,
     this.minGp,
     this.maxGp,
-    this.sort = 'name_asc',
+    this.sort = 'default',
   });
 
   int get activeCount {
@@ -37,7 +37,7 @@ class CardFilters {
     return count;
   }
 
-  bool get hasSortOnly => activeCount == 0 && sort == 'name_asc';
+  bool get hasSortOnly => activeCount == 0 && sort == 'default';
 
   CardFilters copyWith({
     String? type,
@@ -70,14 +70,44 @@ class CardsPage extends ConsumerStatefulWidget {
 }
 
 class _CardsPageState extends ConsumerState<CardsPage> {
+  static const int _pageSize = 50;
+
   final TextEditingController _searchController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
   String _query = '';
   CardFilters _filters = const CardFilters();
+  int _visibleCount = _pageSize;
+  int _filteredCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+  }
 
   @override
   void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    if (position.pixels >= position.maxScrollExtent - 400) {
+      _loadMore();
+    }
+  }
+
+  void _loadMore() {
+    if (_visibleCount >= _filteredCount) return;
+    setState(() => _visibleCount += _pageSize);
+  }
+
+  void _resetPaging() {
+    _visibleCount = _pageSize;
   }
 
   static const List<String> _typeOrder = [
@@ -148,6 +178,8 @@ class _CardsPageState extends ConsumerState<CardsPage> {
           return rank != 0 ? rank : a.name.compareTo(b.name);
         });
         break;
+      case 'default':
+        break;
       default:
         filtered.sort((a, b) => a.name.toLowerCase().compareTo(
               b.name.toLowerCase(),
@@ -170,7 +202,10 @@ class _CardsPageState extends ConsumerState<CardsPage> {
       ),
     );
     if (result != null) {
-      setState(() => _filters = result);
+      setState(() {
+        _filters = result;
+        _resetPaging();
+      });
     }
   }
 
@@ -182,6 +217,7 @@ class _CardsPageState extends ConsumerState<CardsPage> {
       backgroundColor: context.colors.background,
       body: SafeArea(
         child: ListView(
+          controller: _scrollController,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           physics: const BouncingScrollPhysics(),
           children: [
@@ -209,7 +245,10 @@ class _CardsPageState extends ConsumerState<CardsPage> {
             const SizedBox(height: 20),
             TextField(
               controller: _searchController,
-              onChanged: (value) => setState(() => _query = value),
+              onChanged: (value) => setState(() {
+                _query = value;
+                _resetPaging();
+              }),
               textInputAction: TextInputAction.search,
               style: TextStyle(color: context.colors.text, fontSize: 14),
               decoration: InputDecoration(
@@ -233,7 +272,10 @@ class _CardsPageState extends ConsumerState<CardsPage> {
                         ),
                         onPressed: () {
                           _searchController.clear();
-                          setState(() => _query = '');
+                          setState(() {
+                            _query = '';
+                            _resetPaging();
+                          });
                         },
                       ),
                 filled: true,
@@ -261,56 +303,48 @@ class _CardsPageState extends ConsumerState<CardsPage> {
               ),
               data: (cards) {
                 final filtered = _apply(cards);
+                _filteredCount = filtered.length;
+                final visible = filtered.take(_visibleCount).toList();
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          'Showing ${filtered.length} of ${cards.length} results',
-                          style: TextStyle(
-                            color: context.colors.textMuted,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            IconButton(
-                              icon: Icon(
-                                Icons.tune,
-                                color: _filters.activeCount > 0
-                                    ? context.colors.accent
-                                    : context.colors.textMuted,
-                                size: 18,
-                              ),
-                              onPressed: () => _openFilters(cards),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          IconButton(
+                            icon: Icon(
+                              Icons.tune,
+                              color: _filters.activeCount > 0
+                                  ? context.colors.accent
+                                  : context.colors.textMuted,
+                              size: 18,
                             ),
-                            if (_filters.activeCount > 0)
-                              Positioned(
-                                top: 6,
-                                right: 6,
-                                child: Container(
-                                  padding: const EdgeInsets.all(3),
-                                  decoration: BoxDecoration(
-                                    color: context.colors.accent,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Text(
-                                    '${_filters.activeCount}',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 8,
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                            onPressed: () => _openFilters(cards),
+                          ),
+                          if (_filters.activeCount > 0)
+                            Positioned(
+                              top: 6,
+                              right: 6,
+                              child: Container(
+                                padding: const EdgeInsets.all(3),
+                                decoration: BoxDecoration(
+                                  color: context.colors.accent,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Text(
+                                  '${_filters.activeCount}',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 8,
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ),
-                          ],
-                        ),
-                      ],
+                            ),
+                        ],
+                      ),
                     ),
                     if (_filters.activeCount > 0) ...[
                       const SizedBox(height: 4),
@@ -319,6 +353,7 @@ class _CardsPageState extends ConsumerState<CardsPage> {
                         child: TextButton.icon(
                           onPressed: () => setState(() {
                             _filters = CardFilters(sort: _filters.sort);
+                            _resetPaging();
                           }),
                           icon: const Icon(Icons.clear_all, size: 14),
                           label: const Text('Reset filter'),
@@ -338,8 +373,13 @@ class _CardsPageState extends ConsumerState<CardsPage> {
                         description:
                             'Try other keywords or filters to find cards.',
                       )
-                    else
-                      _buildGrid(filtered),
+                    else ...[
+                      _buildGrid(visible),
+                      if (visible.length < filtered.length) ...[
+                        const SizedBox(height: 16),
+                        const LoadingBlock(label: 'LOADING MORE CARDS...'),
+                      ],
+                    ],
                   ],
                 );
               },
@@ -398,6 +438,7 @@ class _CardFilterSheetState extends State<_CardFilterSheet> {
   final TextEditingController _maxController = TextEditingController();
 
   static const List<String> _sortOptions = [
+    'default',
     'name_asc',
     'name_desc',
     'gp_desc',
@@ -588,16 +629,18 @@ class _CardFilterSheetState extends State<_CardFilterSheet> {
 
   String _sortLabel(String sort) {
     switch (sort) {
+      case 'name_asc':
+        return 'Name A–Z';
       case 'name_desc':
         return 'Name Z–A';
       case 'gp_desc':
-        return 'GP high → low';
+        return 'GP High → Low';
       case 'gp_asc':
-        return 'GP low → high';
+        return 'GP Low → High';
       case 'type':
         return 'Type';
       default:
-        return 'Name A–Z';
+        return 'Default';
     }
   }
 

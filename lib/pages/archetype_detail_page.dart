@@ -61,7 +61,7 @@ class ArchetypeDetailPage extends ConsumerWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            '${archetype.decksCount} deck list terdaftar',
+            '${archetype.decksCount} deck lists registered',
             style: TextStyle(
               color: context.colors.textMuted,
               fontSize: 11,

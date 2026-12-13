@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../api/graphql_client.dart';
 import '../data/auth_repository.dart';
 import '../data/bookmark_repository.dart';
+import '../data/catalog_repository.dart';
 import '../models/bookmark.dart';
 import '../widgets/header_section.dart';
 import 'deck_detail_page.dart';
@@ -19,6 +21,7 @@ class _BookmarksPageState extends State<BookmarksPage> {
   final AuthRepository _authRepo = AuthRepository();
   late final BookmarkRepository _bookmarkRepo =
       BookmarkRepository(_authRepo.session);
+  final CatalogRepository _catalogRepo = CatalogRepository(GraphqlClient());
 
   List<BookmarkDeck> _decks = const [];
   String? _error;
@@ -177,14 +180,37 @@ class _BookmarksPageState extends State<BookmarksPage> {
     );
   }
 
-  Widget _buildDeckTile(BookmarkDeck deck) {
-    return GestureDetector(
-      onTap: () => Navigator.push(
+  Future<void> _openDeck(BookmarkDeck deck) async {
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final model = await _catalogRepo.fetchDeckBySlug(deck.slug);
+      if (!mounted) return;
+      if (model == null) {
+        messenger.showSnackBar(
+          const SnackBar(content: Text('This deck is not available.')),
+        );
+        return;
+      }
+      await Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (_) => DeckDetailPage(deckId: deck.id),
+          builder: (_) => DeckDetailPage(
+            deckId: model.id,
+            initialDeck: model,
+          ),
         ),
-      ),
+      );
+      if (mounted) _load();
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Unable to open this deck.')),
+      );
+    }
+  }
+
+  Widget _buildDeckTile(BookmarkDeck deck) {
+    return GestureDetector(
+      onTap: () => _openDeck(deck),
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
@@ -226,7 +252,7 @@ class _BookmarksPageState extends State<BookmarksPage> {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    'SAVED DECK',
+                    deck.archetype.isEmpty ? 'SAVED DECK' : deck.archetype.toUpperCase(),
                     style: TextStyle(
                       color: context.colors.textMuted,
                       fontSize: 9,

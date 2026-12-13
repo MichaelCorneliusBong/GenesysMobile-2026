@@ -233,6 +233,7 @@ class _TierListBody extends StatelessWidget {
                                 child: NetworkArt(
                                   url: item.featuredCard?.imageLink ??
                                       archetype?.imageLink,
+                                  fit: BoxFit.contain,
                                   iconSize: 12,
                                   showLabel: false,
                                 ),

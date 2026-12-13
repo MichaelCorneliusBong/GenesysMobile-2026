@@ -347,6 +347,7 @@ class TierListCard extends StatelessWidget {
                                 child: NetworkArt(
                                   url: item.featuredCard?.imageLink ??
                                       item.archetype?.imageLink,
+                                  fit: BoxFit.contain,
                                   iconSize: 14,
                                   showLabel: false,
                                 ),

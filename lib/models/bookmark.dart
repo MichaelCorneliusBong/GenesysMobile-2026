@@ -1,6 +1,11 @@
 class BookmarkDeck {
-  final int id;
+  final String slug;
   final String name;
+  final String archetype;
 
-  const BookmarkDeck({required this.id, required this.name});
+  const BookmarkDeck({
+    required this.slug,
+    required this.name,
+    this.archetype = '',
+  });
 }

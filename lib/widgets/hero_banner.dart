@@ -69,12 +69,14 @@ class HeroBanner extends StatelessWidget {
                 text: 'Genesys Format',
                 style: TextStyle(
                   color: context.colors.accent,
-                  shadows: [
-                    Shadow(
-                      color: Color(0x66E52E3D),
-                      blurRadius: 16,
-                    ),
-                  ],
+                  shadows: Theme.of(context).brightness == Brightness.dark
+                      ? [
+                          const Shadow(
+                            color: Color(0x66E52E3D),
+                            blurRadius: 16,
+                          ),
+                        ]
+                      : null,
                 ),
               ),
             ],

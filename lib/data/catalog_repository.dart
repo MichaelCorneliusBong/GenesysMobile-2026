@@ -90,6 +90,18 @@ class CatalogRepository {
     return deck;
   }
 
+  Future<DeckModel?> fetchDeckBySlug(String slug) async {
+    final data = await _client.query(
+      GqlQueries.deckBySlug,
+      variables: {'slug': slug},
+    );
+    final json = asMap(data['deck']);
+    if (json == null) return null;
+    final deck = DeckModel.fromJson(json);
+    if (!deck.isActive) return null;
+    return deck;
+  }
+
   Future<List<GuideModel>> fetchGuides() async {
     final data = await _client.query(GqlQueries.guides);
     final guides = asMapList(data['guides']).map(GuideModel.fromJson).toList();
@@ -146,12 +158,6 @@ class CatalogRepository {
     if (json == null) return null;
     final tierList = TierListModel.fromJson(json);
     return tierList.isActive ? tierList : null;
-  }
-
-  Future<List<CardModel>> fetchQuizCards({int count = 10}) async {
-    final cards = await fetchCards();
-    final pool = List<CardModel>.from(cards)..shuffle();
-    return pool.take(count).toList();
   }
 
   Future<HomeFeed> fetchHomeFeed() async {

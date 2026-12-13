@@ -156,6 +156,25 @@ class GqlQueries {
   $_cardCore
   ''';
 
+  static const String deckBySlug = '''
+  query DeckBySlug(\$slug: String) {
+    deck(slug: \$slug) {
+      ...DeckCore
+      cards {
+        id
+        quantity
+        cardRole
+        card {
+          ...CardCore
+        }
+      }
+    }
+  }
+  $_deckCore
+  $_archetypeCore
+  $_cardCore
+  ''';
+
   static const String guides = '''
   query Guides {
     guides {

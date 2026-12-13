@@ -45,10 +45,14 @@ class QuizRepository {
       throw const QuizException('Quiz has not started. Reload questions.');
     }
 
-    final page = await _session.postForm('/quiz/result', {
-      '_token': token,
-      ...answers,
-    });
+    var page = await _postAnswers(token, answers);
+
+    if (page.statusCode == 419 || page.statusCode == 403) {
+      final freshToken = await _refreshToken();
+      if (freshToken != null) {
+        page = await _postAnswers(freshToken, answers);
+      }
+    }
     _token = null;
 
     if (page.statusCode == 419) {
@@ -61,12 +65,40 @@ class QuizRepository {
         'Server error (${page.statusCode}). Please try again later.',
       );
     }
+    if (page.url.path == '/login') {
+      throw const QuizException('Please log in to take the quiz.');
+    }
+    if (page.body.contains('Errors Occurred')) {
+      throw QuizException(
+        _extractErrors(page.body) ??
+            'The quiz answers were rejected. Please try again.',
+      );
+    }
 
     final result = _parseResult(page.body);
     if (result == null) {
-      throw const QuizException('Quiz result could not be read. Please try again.');
+      return QuizResult(headline: _headline(page.body), score: -1, total: 0);
     }
     return result;
+  }
+
+  Future<WebSessionResponse> _postAnswers(
+    String token,
+    Map<String, String> answers,
+  ) {
+    return _session.postForm('/quiz/result', {
+      '_token': token,
+      ...answers,
+    });
+  }
+
+  Future<String?> _refreshToken() async {
+    try {
+      final page = await _session.get('/quiz/play');
+      return _extractToken(page.body);
+    } catch (_) {
+      return null;
+    }
   }
 
   List<QuizQuestion> _parseQuestions(String html) {
@@ -123,26 +155,66 @@ class QuizRepository {
   }
 
   QuizResult? _parseResult(String html) {
-    final scoreMatch = RegExp(
-      r'Your Score</div>\s*<div[^>]*>\s*(\d+)\s*<span[^>]*>\s*/\s*(\d+)',
+    final patterns = <RegExp>[
+      RegExp(
+        r'Your Score</div>\s*<div[^>]*>\s*(\d+)\s*<span[^>]*>\s*/\s*(\d+)',
+        caseSensitive: false,
+        dotAll: true,
+      ),
+      RegExp(
+        r'data-score="(\d+)"[^>]*data-total="(\d+)"',
+        caseSensitive: false,
+        dotAll: true,
+      ),
+      RegExp(
+        r'(?:score|your result)[^0-9]{0,200}?(\d+)\s*(?:<[^>]*>\s*)*/\s*(?:<[^>]*>\s*)*(\d+)',
+        caseSensitive: false,
+        dotAll: true,
+      ),
+    ];
+
+    for (final pattern in patterns) {
+      final match = pattern.firstMatch(html);
+      if (match == null) continue;
+      final score = int.tryParse(match.group(1) ?? '');
+      final total = int.tryParse(match.group(2) ?? '');
+      if (score == null || total == null || total <= 0) continue;
+      return QuizResult(
+        headline: _headline(html),
+        score: score,
+        total: total,
+      );
+    }
+
+    return null;
+  }
+
+  String _headline(String html) {
+    final headline = stripHtml(_firstGroup(html, r'<h1[^>]*>(.*?)</h1>'))
+        .replaceAll(RegExp(r'genesys\s*meta', caseSensitive: false), '')
+        .replaceAll(RegExp(r'^[\s\-–—|:·]+'), '')
+        .replaceAll(RegExp(r'[\s\-–—|:·]+$'), '')
+        .trim();
+    return headline.isEmpty ? 'Quiz Finished' : headline;
+  }
+
+  String? _extractErrors(String html) {
+    final marker = RegExp(
+      'Errors Occurred',
       caseSensitive: false,
-      dotAll: true,
     ).firstMatch(html);
-    if (scoreMatch == null) return null;
+    if (marker == null) return null;
 
-    final score = int.tryParse(scoreMatch.group(1) ?? '');
-    final total = int.tryParse(scoreMatch.group(2) ?? '');
-    if (score == null || total == null) return null;
-
-    final headline = stripHtml(
-      _firstGroup(html, r'<h1[^>]*>(.*?)</h1>'),
-    );
-
-    return QuizResult(
-      headline: headline.isEmpty ? 'Quiz Finished' : headline,
-      score: score,
-      total: total,
-    );
+    final rest = html.substring(marker.end);
+    final heading = RegExp(
+      'Quiz|Genesys Meta|Welcome Back',
+      caseSensitive: false,
+    ).firstMatch(rest);
+    final end = heading?.start ?? (rest.length > 800 ? 800 : rest.length);
+    final text = stripHtml(rest.substring(0, end))
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+    return text.isEmpty ? null : text;
   }
 
   String? _extractToken(String html) {

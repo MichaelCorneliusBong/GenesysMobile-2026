@@ -5,10 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data/auth_repository.dart';
-import 'pages/bookmarks_page.dart';
 import 'pages/login_page.dart';
 import 'pages/profile_page.dart';
-import 'pages/quiz_page.dart';
 import 'pages/register_page.dart';
 import 'pages/shell_page.dart';
 import 'theme/app_theme.dart';

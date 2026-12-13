@@ -35,19 +35,44 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
 
   bool _bookmarked = false;
   bool _bookmarkBusy = false;
+  String? _deckSlug;
 
   @override
   void initState() {
     super.initState();
+    _deckSlug = widget.initialDeck?.slug;
     unawaited(_loadBookmark());
+  }
+
+  Future<String?> _resolveSlug() async {
+    final known = _deckSlug;
+    if (known != null && known.isNotEmpty) return known;
+    final initial = widget.initialDeck?.slug;
+    if (initial != null && initial.isNotEmpty) {
+      _deckSlug = initial;
+      return initial;
+    }
+    try {
+      final deck = await ref.read(deckDetailProvider(widget.deckId).future);
+      final slug = deck?.slug;
+      if (slug != null && slug.isNotEmpty) {
+        _deckSlug = slug;
+        return slug;
+      }
+    } catch (_) {
+      return null;
+    }
+    return null;
   }
 
   Future<void> _loadBookmark() async {
     if (!_authRepo.isLoggedIn) return;
+    final slug = await _resolveSlug();
+    if (slug == null) return;
     try {
-      final ids = await _bookmarkRepo.fetchBookmarkIds();
+      final slugs = await _bookmarkRepo.fetchBookmarkSlugs();
       if (!mounted) return;
-      setState(() => _bookmarked = ids.contains(widget.deckId));
+      setState(() => _bookmarked = slugs.contains(slug));
     } on BookmarkException {
       return;
     }
@@ -63,9 +88,15 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
       return;
     }
 
+    final slug = await _resolveSlug();
+    if (slug == null) {
+      _showSnack('This deck can not be bookmarked right now.');
+      return;
+    }
+
     setState(() => _bookmarkBusy = true);
     try {
-      final saved = await _bookmarkRepo.toggleBookmark(widget.deckId);
+      final saved = await _bookmarkRepo.toggleBookmark(slug);
       if (!mounted) return;
       setState(() => _bookmarked = saved);
       _showSnack(saved ? 'Deck saved to bookmarks.' : 'Bookmark removed.');
@@ -107,7 +138,7 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
         actions: [
           IconButton(
             onPressed: _bookmarkBusy ? null : _toggleBookmark,
-            tooltip: _bookmarked ? 'Hapus bookmark' : 'Simpan deck',
+            tooltip: _bookmarked ? 'Remove bookmark' : 'Save deck',
             icon: _bookmarkBusy
                 ? SizedBox(
                     width: 18,
@@ -369,6 +400,7 @@ class _CardRow extends StatelessWidget {
                 borderRadius: BorderRadius.circular(3),
                 child: NetworkArt(
                   url: card.imageLink,
+                  fit: BoxFit.contain,
                   iconSize: 12,
                   showLabel: false,
                 ),
