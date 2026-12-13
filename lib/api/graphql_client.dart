@@ -49,12 +49,12 @@ class GraphqlClient {
           .timeout(timeout);
     } on TimeoutException {
       throw GraphqlException(
-        'Koneksi ke server timeout. Periksa jaringan atau alamat API.',
+        'Server connection timed out. Check your network or API address.',
       );
     } catch (_) {
       throw GraphqlException(
-        'Tidak bisa menghubungi server (${_endpoint.origin}). '
-        'Pastikan backend berjalan dan GRAPHQL_URL benar.',
+        'Unable to reach server (${_endpoint.origin}). '
+        'Ensure backend is running and GRAPHQL_URL is correct.',
       );
     }
 
@@ -67,13 +67,13 @@ class GraphqlClient {
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw GraphqlException(
-        'Server membalas HTTP ${response.statusCode}.',
+        'Server responded with HTTP ${response.statusCode}.',
         statusCode: response.statusCode,
       );
     }
 
     if (body == null) {
-      throw GraphqlException('Respons server bukan JSON yang valid.');
+      throw GraphqlException('Server response is not valid JSON.');
     }
 
     final errors = body['errors'];
@@ -81,13 +81,13 @@ class GraphqlClient {
       final first = errors.first;
       final message = first is Map && first['message'] != null
           ? first['message'].toString()
-          : 'GraphQL error tidak dikenal.';
+          : 'Unknown GraphQL error.';
       throw GraphqlException(message);
     }
 
     final data = body['data'];
     if (data is! Map<String, dynamic>) {
-      throw const GraphqlException('Respons GraphQL tidak berisi data.');
+      throw const GraphqlException('GraphQL response contains no data.');
     }
     return data;
   }

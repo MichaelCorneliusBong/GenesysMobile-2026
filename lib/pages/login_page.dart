@@ -186,7 +186,7 @@ class _LoginPageState extends State<LoginPage> {
                   ],
                   CustomInputField(
                     label: 'Email',
-                    hintText: 'you@example.com',
+                    hintText: 'Email',
                     prefixIcon: Icons.email_outlined,
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
@@ -203,7 +203,7 @@ class _LoginPageState extends State<LoginPage> {
                   const SizedBox(height: 16),
                   CustomInputField(
                     label: 'Password',
-                    hintText: '••••••••',
+                    hintText: 'Password',
                     prefixIcon: Icons.lock_outlined,
                     isPassword: true,
                     controller: _passwordController,

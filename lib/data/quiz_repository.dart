@@ -21,18 +21,18 @@ class QuizRepository {
   Future<List<QuizQuestion>> loadQuiz() async {
     final page = await _session.get('/quiz/play');
     if (page.url.path != '/quiz/play') {
-      throw const QuizException('Silakan login untuk mengikuti quiz.');
+      throw const QuizException('Please log in to take the quiz.');
     }
     if (page.statusCode >= 500) {
       throw QuizException(
-        'Server sedang bermasalah (${page.statusCode}). Coba lagi nanti.',
+        'Server error (${page.statusCode}). Please try again later.',
       );
     }
 
     final questions = _parseQuestions(page.body);
     final token = _extractToken(page.body);
     if (questions.isEmpty || token == null) {
-      throw const QuizException('Soal quiz tidak dapat dimuat. Coba lagi.');
+      throw const QuizException('Quiz questions could not be loaded. Please try again.');
     }
 
     _token = token;
@@ -42,7 +42,7 @@ class QuizRepository {
   Future<QuizResult> submitQuiz(Map<String, String> answers) async {
     final token = _token;
     if (token == null) {
-      throw const QuizException('Quiz belum dimulai. Muat ulang soal.');
+      throw const QuizException('Quiz has not started. Reload questions.');
     }
 
     final page = await _session.postForm('/quiz/result', {
@@ -53,18 +53,18 @@ class QuizRepository {
 
     if (page.statusCode == 419) {
       throw const QuizException(
-        'Sesi quiz kedaluwarsa. Mulai quiz baru untuk melanjutkan.',
+        'Quiz session expired. Start a new quiz to continue.',
       );
     }
     if (page.statusCode >= 500) {
       throw QuizException(
-        'Server sedang bermasalah (${page.statusCode}). Coba lagi nanti.',
+        'Server error (${page.statusCode}). Please try again later.',
       );
     }
 
     final result = _parseResult(page.body);
     if (result == null) {
-      throw const QuizException('Hasil quiz tidak dapat dibaca. Coba lagi.');
+      throw const QuizException('Quiz result could not be read. Please try again.');
     }
     return result;
   }

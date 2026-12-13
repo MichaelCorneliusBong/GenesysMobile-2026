@@ -147,7 +147,7 @@ class _OtpPageState extends State<OtpPage> {
               onSubmitted: (_) => _verify(),
               decoration: InputDecoration(
                 counterText: '',
-                hintText: '000000',
+                hintText: '',
                 hintStyle: TextStyle(
                   color: context.colors.borderStrong,
                   fontSize: 24,

@@ -66,7 +66,7 @@ class ArticlesPage extends ConsumerWidget {
             articlesAsync.when(
               loading: () => const LoadingBlock(
                 height: 220,
-                label: 'MEMUAT ARTIKEL...',
+                label: 'LOADING ARTICLES...',
               ),
               error: (error, _) => ErrorStateCard(
                 error: error,
@@ -78,7 +78,7 @@ class ArticlesPage extends ConsumerWidget {
                     icon: Icons.article_outlined,
                     title: 'NO ARTICLES YET',
                     description:
-                        'Artikel yang sudah dipublikasikan akan muncul di sini.',
+                        'Published articles will appear here.',
                   );
                 }
                 return Column(

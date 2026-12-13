@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../data/auth_repository.dart';
+import '../pages/shell_page.dart';
 import '../theme/app_theme.dart';
 
 class HeaderSection extends StatelessWidget {
@@ -56,8 +57,8 @@ class HeaderSection extends StatelessWidget {
               children: [
                 IconButton(
                   tooltip: themeController.isDark
-                      ? 'Mode terang'
-                      : 'Mode gelap',
+                      ? 'Light mode'
+                      : 'Dark mode',
                   icon: Icon(
                     themeController.isDark
                         ? Icons.light_mode_outlined
@@ -85,7 +86,8 @@ class HeaderSection extends StatelessWidget {
                       minHeight: 36,
                     ),
                     onPressed: () {
-                      Navigator.pushNamed(context, '/bookmarks');
+                      Navigator.of(context).popUntil((route) => route.isFirst);
+                      ShellPage.activeTabNotifier.value = 5;
                     },
                   ),
                   IconButton(
@@ -100,7 +102,8 @@ class HeaderSection extends StatelessWidget {
                       minHeight: 36,
                     ),
                     onPressed: () {
-                      Navigator.pushNamed(context, '/quiz');
+                      Navigator.of(context).popUntil((route) => route.isFirst);
+                      ShellPage.activeTabNotifier.value = 6;
                     },
                   ),
                   const SizedBox(width: 4),

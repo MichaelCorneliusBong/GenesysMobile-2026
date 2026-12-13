@@ -53,9 +53,11 @@ class GenesysMetaApp extends StatelessWidget {
             } else if (settings.name == '/register') {
               page = const RegisterPage();
             } else if (settings.name == '/bookmarks') {
-              page = const BookmarksPage();
+              ShellPage.activeTabNotifier.value = 5;
+              page = const ShellPage();
             } else if (settings.name == '/quiz') {
-              page = const QuizPage();
+              ShellPage.activeTabNotifier.value = 6;
+              page = const ShellPage();
             } else if (settings.name == '/profile') {
               page = const ProfilePage();
             }

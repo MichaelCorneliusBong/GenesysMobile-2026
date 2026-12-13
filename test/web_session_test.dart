@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 void main() {
-  test('menyimpan cookie sesi dan mengikuti redirect setelah login', () async {
+  test('saves session cookies and follows redirect after login', () async {
     final requests = <String>[];
     final client = MockClient((request) async {
       requests.add(

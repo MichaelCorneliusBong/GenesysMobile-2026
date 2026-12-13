@@ -133,12 +133,12 @@ class WebSession {
         response = await _client.send(request).timeout(timeout);
       } on TimeoutException {
         throw const WebSessionException(
-          'Koneksi ke server timeout. Periksa jaringan Anda.',
+          'Server connection timed out. Check your network connection.',
           isNetwork: true,
         );
       } catch (_) {
         throw WebSessionException(
-          'Tidak bisa menghubungi ${_base.host}. Periksa jaringan Anda.',
+          'Unable to reach ${_base.host}. Check your network connection.',
           isNetwork: true,
         );
       }

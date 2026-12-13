@@ -68,7 +68,7 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
       final saved = await _bookmarkRepo.toggleBookmark(widget.deckId);
       if (!mounted) return;
       setState(() => _bookmarked = saved);
-      _showSnack(saved ? 'Deck disimpan ke bookmark.' : 'Bookmark dihapus.');
+      _showSnack(saved ? 'Deck saved to bookmarks.' : 'Bookmark removed.');
     } on BookmarkException catch (error) {
       if (!mounted) return;
       _showSnack(error.message);
@@ -131,7 +131,7 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
       body: deckAsync.when(
         loading: () => widget.initialDeck != null
             ? _DeckBody(deck: widget.initialDeck!, refreshing: true)
-            : const LoadingBlock(height: 320, label: 'MEMUAT DECK...'),
+            : const LoadingBlock(height: 320, label: 'LOADING DECK...'),
         error: (error, _) => Padding(
           padding: const EdgeInsets.all(16),
           child: ErrorStateCard(
@@ -148,7 +148,7 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
                 icon: Icons.style_outlined,
                 title: 'DECK UNAVAILABLE',
                 description:
-                    'Deck tidak ditemukan atau sedang tidak aktif dipublikasikan.',
+                    'Deck not found or is not currently published.',
               ),
             );
           }
@@ -277,8 +277,8 @@ class _DeckBody extends StatelessWidget {
         if (deck.deckCards.isEmpty)
           const EmptyListState(
             icon: Icons.inventory_2_outlined,
-            title: 'DECK LIST KOSONG',
-            description: 'Deck ini belum memiliki daftar kartu.',
+            title: 'EMPTY DECK LIST',
+            description: 'This deck has no cards list yet.',
           )
         else
           ...roles.map((role) {

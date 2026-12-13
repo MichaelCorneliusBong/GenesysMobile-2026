@@ -41,7 +41,7 @@ class ArticleDetailPage extends ConsumerWidget {
       body: articleAsync.when(
         loading: () => initialArticle != null
             ? _ArticleBody(article: initialArticle!)
-            : const LoadingBlock(height: 320, label: 'MEMUAT ARTIKEL...'),
+            : const LoadingBlock(height: 320, label: 'LOADING ARTICLE...'),
         error: (error, _) => Padding(
           padding: const EdgeInsets.all(16),
           child: ErrorStateCard(
@@ -58,7 +58,7 @@ class ArticleDetailPage extends ConsumerWidget {
                 icon: Icons.article_outlined,
                 title: 'ARTICLE UNAVAILABLE',
                 description:
-                    'Artikel tidak ditemukan atau belum dipublikasikan.',
+                    'Article not found or not yet published.',
               ),
             );
           }
@@ -122,7 +122,7 @@ class _ArticleBody extends StatelessWidget {
         Divider(color: context.colors.border, height: 1),
         const SizedBox(height: 18),
         if (content == null)
-          const LoadingBlock(height: 120, label: 'MEMUAT KONTEN...')
+          const LoadingBlock(height: 120, label: 'LOADING CONTENT...')
         else
           HtmlContent(html: content),
       ],

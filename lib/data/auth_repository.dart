@@ -20,7 +20,7 @@ class OtpRequiredException extends AuthException {
   final String email;
 
   const OtpRequiredException(this.email)
-      : super('Kode verifikasi telah dikirim ke email Anda.');
+      : super('Verification code has been sent to your email.');
 }
 
 class RegisterChallenge {
@@ -114,13 +114,13 @@ class AuthRepository extends ChangeNotifier {
     try {
       final page = await _session.get('/register');
       if (page.url.path != '/register') {
-        throw const AuthException('Halaman pendaftaran tidak tersedia.');
+        throw const AuthException('Registration page unavailable.');
       }
       final token = _extractCsrf(page.body);
       final question = _extractCaptchaQuestion(page.body);
       if (token == null || question == null) {
         throw const AuthException(
-          'Verifikasi keamanan tidak dapat dimuat. Coba lagi.',
+          'Security verification could not be loaded. Please try again.',
         );
       }
       _registerToken = token;
@@ -145,7 +145,7 @@ class AuthRepository extends ChangeNotifier {
       }
       if (token == null) {
         throw const AuthException(
-          'Verifikasi keamanan tidak dapat dimuat. Coba lagi.',
+          'Security verification could not be loaded. Please try again.',
         );
       }
 
@@ -171,7 +171,7 @@ class AuthRepository extends ChangeNotifier {
           response.body.contains('Errors Occurred')) {
         throw AuthException(
           _extractErrors(response.body) ??
-              'Registrasi gagal. Periksa kembali data Anda.',
+              'Registration failed. Please check your data.',
         );
       }
 
@@ -197,20 +197,20 @@ class AuthRepository extends ChangeNotifier {
       final email = _pendingOtpEmail;
       if (email == null) {
         throw const AuthException(
-          'Sesi verifikasi tidak ditemukan. Silakan login ulang.',
+          'Verification session not found. Please log in again.',
         );
       }
 
       final page = await _session.get('/verify-otp');
       if (page.url.path != '/verify-otp') {
         throw const AuthException(
-          'Sesi verifikasi berakhir. Silakan login ulang.',
+          'Verification session expired. Please log in again.',
         );
       }
       final token = _extractCsrf(page.body);
       if (token == null) {
         throw const AuthException(
-          'Halaman verifikasi tidak dapat dibaca. Coba lagi.',
+          'Verification page could not be read. Please try again.',
         );
       }
 
@@ -224,14 +224,14 @@ class AuthRepository extends ChangeNotifier {
           response.body.contains('Errors Occurred')) {
         throw AuthException(
           _extractErrors(response.body) ??
-              'Kode OTP tidak valid. Periksa kembali email Anda.',
+              'Invalid OTP code. Please check your email.',
         );
       }
 
       final profile = await _session.get('/profile');
       if (!_isProfilePage(profile)) {
         throw const AuthException(
-          'Verifikasi berhasil, tetapi profil tidak dapat dibuka. Coba lagi.',
+          'Verification successful, but profile could not be loaded. Please try again.',
         );
       }
 
@@ -257,12 +257,12 @@ class AuthRepository extends ChangeNotifier {
       final profile = await _session.get('/profile');
       if (!_isProfilePage(profile)) {
         await _clearLocalSession();
-        throw const AuthException('Sesi berakhir. Silakan login kembali.');
+        throw const AuthException('Session expired. Please log in again.');
       }
       final token = _extractCsrf(profile.body);
       if (token == null) {
         throw const AuthException(
-          'Halaman profil tidak dapat dibaca. Coba lagi.',
+          'Profile page could not be read. Please try again.',
         );
       }
 
@@ -280,7 +280,7 @@ class AuthRepository extends ChangeNotifier {
       if (response.body.contains('Errors Occurred')) {
         throw AuthException(
           _extractErrors(response.body) ??
-              'Perubahan akun gagal disimpan. Coba lagi.',
+              'Failed to save account changes. Please try again.',
         );
       }
 
@@ -347,7 +347,7 @@ class AuthRepository extends ChangeNotifier {
     final token = _extractCsrf(loginPage.body);
     if (token == null) {
       throw const AuthException(
-        'Halaman login tidak dapat dibaca. Coba lagi.',
+        'Login page could not be read. Please try again.',
       );
     }
 
@@ -367,14 +367,14 @@ class AuthRepository extends ChangeNotifier {
 
     if (_isLoginPage(response)) {
       throw AuthException(
-        _extractErrors(response.body) ?? 'Email atau password salah.',
+        _extractErrors(response.body) ?? 'Incorrect email or password.',
       );
     }
 
     final profile = await _session.get('/profile');
     if (!_isProfilePage(profile)) {
       throw const AuthException(
-        'Login berhasil, tetapi sesi profil tidak dapat dibuka. Coba lagi.',
+        'Login successful, but profile session could not be loaded. Please try again.',
       );
     }
 
@@ -414,20 +414,20 @@ class AuthRepository extends ChangeNotifier {
     switch (response.statusCode) {
       case 403:
         throw const AuthException(
-          'Server menolak permintaan (403). Coba lagi beberapa saat.',
+          'Server rejected request (403). Please try again shortly.',
         );
       case 419:
         throw const AuthException(
-          'Sesi keamanan kedaluwarsa. Muat ulang lalu coba lagi.',
+          'Security session expired. Reload and try again.',
         );
       case 429:
         throw const AuthException(
-          'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.',
+          'Too many attempts. Please wait and try again.',
         );
     }
     if (response.statusCode >= 500) {
       throw AuthException(
-        'Server sedang bermasalah (${response.statusCode}). Coba lagi nanti.',
+        'Server error (${response.statusCode}). Please try again later.',
       );
     }
   }

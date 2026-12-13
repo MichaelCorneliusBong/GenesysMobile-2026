@@ -254,7 +254,7 @@ class _CardsPageState extends ConsumerState<CardsPage> {
             ),
             const SizedBox(height: 16),
             cardsAsync.when(
-              loading: () => const LoadingBlock(label: 'MEMUAT KARTU...'),
+              loading: () => const LoadingBlock(label: 'LOADING CARDS...'),
               error: (error, _) => ErrorStateCard(
                 error: error,
                 onRetry: () => ref.invalidate(cardsProvider),
@@ -336,7 +336,7 @@ class _CardsPageState extends ConsumerState<CardsPage> {
                         icon: Icons.search_off,
                         title: 'NO CARDS FOUND',
                         description:
-                            'Coba kata kunci atau filter lain untuk menemukan kartu.',
+                            'Try other keywords or filters to find cards.',
                       )
                     else
                       _buildGrid(filtered),

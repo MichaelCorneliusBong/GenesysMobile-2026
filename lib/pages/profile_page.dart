@@ -273,14 +273,14 @@ class _ProfilePageState extends State<ProfilePage> {
             const SizedBox(height: 16),
             CustomInputField(
               label: 'Name',
-              hintText: 'Your name',
+              hintText: 'Name',
               prefixIcon: Icons.person_outline,
               controller: _nameController,
             ),
             const SizedBox(height: 14),
             CustomInputField(
               label: 'Email',
-              hintText: 'Account email',
+              hintText: 'Email',
               prefixIcon: Icons.email_outlined,
               controller: _emailController,
               readOnly: true,
@@ -289,7 +289,7 @@ class _ProfilePageState extends State<ProfilePage> {
             const SizedBox(height: 14),
             CustomInputField(
               label: 'New Password',
-              hintText: 'Leave blank to keep current',
+              hintText: 'New Password',
               prefixIcon: Icons.lock_outlined,
               isPassword: true,
               controller: _newPasswordController,
@@ -297,7 +297,7 @@ class _ProfilePageState extends State<ProfilePage> {
             const SizedBox(height: 14),
             CustomInputField(
               label: 'Confirm Password',
-              hintText: '••••••••',
+              hintText: 'Confirm Password',
               prefixIcon: Icons.lock_outlined,
               isPassword: true,
               controller: _confirmPasswordController,

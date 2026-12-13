@@ -57,7 +57,7 @@ class GuidesPage extends ConsumerWidget {
               guidesAsync.when(
                 loading: () => const LoadingBlock(
                   height: 220,
-                  label: 'MEMUAT GUIDE...',
+                  label: 'LOADING GUIDES...',
                 ),
                 error: (error, _) => ErrorStateCard(
                   error: error,

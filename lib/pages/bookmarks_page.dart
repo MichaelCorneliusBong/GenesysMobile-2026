@@ -276,7 +276,7 @@ class _BookmarksPageState extends State<BookmarksPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Bookmark tersimpan di akun GenesysMeta Anda.',
+            'Bookmarks are saved to your GenesysMeta account.',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: context.colors.textMuted,
@@ -418,7 +418,7 @@ class _BookmarksPageState extends State<BookmarksPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'GAGAL MEMUAT BOOKMARK',
+            'FAILED TO LOAD BOOKMARKS',
             style: TextStyle(
               color: context.colors.accent,
               fontSize: 11,
@@ -428,7 +428,7 @@ class _BookmarksPageState extends State<BookmarksPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            _error ?? 'Terjadi kesalahan.',
+            _error ?? 'An error occurred.',
             style: TextStyle(
               color: context.colors.textMuted,
               fontSize: 12,
@@ -445,7 +445,7 @@ class _BookmarksPageState extends State<BookmarksPage> {
                 borderRadius: BorderRadius.circular(6),
               ),
             ),
-            child: const Text('Coba lagi'),
+            child: const Text('Try Again'),
           ),
         ],
       ),

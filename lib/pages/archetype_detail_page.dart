@@ -93,7 +93,7 @@ class ArchetypeDetailPage extends ConsumerWidget {
           decksAsync.when(
             loading: () => const LoadingBlock(
               height: 200,
-              label: 'MEMUAT DECK...',
+              label: 'LOADING DECKS...',
             ),
             error: (error, _) => ErrorStateCard(
               error: error,
@@ -105,7 +105,7 @@ class ArchetypeDetailPage extends ConsumerWidget {
                   icon: Icons.style_outlined,
                   title: 'NO ACTIVE DECKS',
                   description:
-                      'Belum ada deck aktif untuk archetype ini.',
+                      'No active decks for this archetype yet.',
                 );
               }
               return Column(

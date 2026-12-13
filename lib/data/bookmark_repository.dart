@@ -19,11 +19,11 @@ class BookmarkRepository {
   Future<List<BookmarkDeck>> fetchBookmarks() async {
     final page = await _session.get('/bookmarks');
     if (page.url.path == '/login') {
-      throw const BookmarkException('Silakan login untuk melihat bookmark.');
+      throw const BookmarkException('Please log in to view bookmarks.');
     }
     if (page.statusCode >= 500) {
       throw BookmarkException(
-        'Server sedang bermasalah (${page.statusCode}). Coba lagi nanti.',
+        'Server error (${page.statusCode}). Please try again later.',
       );
     }
     return _parseDecks(page.body);
@@ -37,16 +37,16 @@ class BookmarkRepository {
   Future<bool> toggleBookmark(int deckId) async {
     final deckPage = await _session.get('/decks/$deckId');
     if (deckPage.url.path == '/login') {
-      throw const BookmarkException('Silakan login untuk menyimpan deck.');
+      throw const BookmarkException('Please log in to bookmark decks.');
     }
     if (deckPage.statusCode == 404) {
-      throw const BookmarkException('Deck tidak ditemukan.');
+      throw const BookmarkException('Deck not found.');
     }
 
     final token = _extractToken(deckPage.body);
     if (token == null) {
       throw const BookmarkException(
-        'Halaman deck tidak dapat dibaca. Coba lagi.',
+        'Deck page could not be read. Please try again.',
       );
     }
 
@@ -55,15 +55,15 @@ class BookmarkRepository {
     });
     if (response.statusCode == 419) {
       throw const BookmarkException(
-        'Sesi keamanan kedaluwarsa. Coba lagi.',
+        'Security session expired. Please try again.',
       );
     }
     if (response.statusCode == 404) {
-      throw const BookmarkException('Deck tidak ditemukan.');
+      throw const BookmarkException('Deck not found.');
     }
     if (response.statusCode >= 500) {
       throw BookmarkException(
-        'Server sedang bermasalah (${response.statusCode}). Coba lagi nanti.',
+        'Server error (${response.statusCode}). Please try again later.',
       );
     }
 

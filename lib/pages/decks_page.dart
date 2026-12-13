@@ -112,7 +112,7 @@ class _DecksPageState extends ConsumerState<DecksPage> {
               archetypesAsync.when(
                 loading: () => const LoadingBlock(
                   height: 240,
-                  label: 'MEMUAT ARCHETYPE...',
+                  label: 'LOADING ARCHETYPES...',
                 ),
                 error: (error, _) => ErrorStateCard(
                   error: error,
@@ -125,7 +125,7 @@ class _DecksPageState extends ConsumerState<DecksPage> {
                       icon: Icons.style_outlined,
                       title: 'NO ARCHETYPE FOUND',
                       description:
-                          'Tidak ada archetype yang cocok dengan pencarian.',
+                          'No archetypes match your search.',
                     );
                   }
                   return Column(

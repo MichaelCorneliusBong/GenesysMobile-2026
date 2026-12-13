@@ -40,7 +40,7 @@ class GuideDetailPage extends ConsumerWidget {
       body: guideAsync.when(
         loading: () => initialGuide != null
             ? _GuideBody(guide: initialGuide!)
-            : const LoadingBlock(height: 320, label: 'MEMUAT GUIDE...'),
+            : const LoadingBlock(height: 320, label: 'LOADING GUIDE...'),
         error: (error, _) => Padding(
           padding: const EdgeInsets.all(16),
           child: ErrorStateCard(
@@ -56,7 +56,7 @@ class GuideDetailPage extends ConsumerWidget {
               child: EmptyListState(
                 icon: Icons.menu_book_outlined,
                 title: 'GUIDE UNAVAILABLE',
-                description: 'Guide tidak ditemukan atau sudah dihapus.',
+                description: 'Guide not found or has been removed.',
               ),
             );
           }
@@ -136,7 +136,7 @@ class _GuideBody extends StatelessWidget {
         Divider(color: context.colors.border, height: 1),
         const SizedBox(height: 18),
         if (content == null)
-          const LoadingBlock(height: 120, label: 'MEMUAT KONTEN...')
+          const LoadingBlock(height: 120, label: 'LOADING CONTENT...')
         else
           HtmlContent(html: content),
       ],

@@ -21,7 +21,7 @@ class HtmlContent extends StatelessWidget {
 
     if (blocks.isEmpty) {
       return Text(
-        'Konten belum tersedia.',
+        'Content not available yet.',
         style: base.copyWith(fontStyle: FontStyle.italic),
       );
     }

@@ -58,7 +58,7 @@ class TierListPage extends ConsumerWidget {
               tierListsAsync.when(
                 loading: () => const LoadingBlock(
                   height: 220,
-                  label: 'MEMUAT TIER LIST...',
+                  label: 'LOADING TIER LISTS...',
                 ),
                 error: (error, _) => ErrorStateCard(
                   error: error,

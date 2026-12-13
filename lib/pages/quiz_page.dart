@@ -33,7 +33,7 @@ class _QuizPageState extends State<QuizPage> {
     if (!_authRepo.isLoggedIn) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Login dulu untuk mengikuti quiz.'),
+          content: Text('Please log in to take the quiz.'),
           duration: Duration(seconds: 2),
         ),
       );
@@ -76,7 +76,7 @@ class _QuizPageState extends State<QuizPage> {
       final numbers = missing.map((question) => question.number).join(', ');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Jawab dulu soal nomor $numbers.'),
+          content: Text('Please answer question number $numbers first.'),
           duration: const Duration(seconds: 2),
         ),
       );
@@ -139,7 +139,7 @@ class _QuizPageState extends State<QuizPage> {
                       ),
                       SizedBox(height: 14),
                       Text(
-                        'MENYIAPKAN SOAL QUIZ...',
+                        'PREPARING QUIZ QUESTIONS...',
                         style: TextStyle(
                           color: context.colors.textMuted,
                           fontSize: 11,
@@ -283,7 +283,7 @@ class _QuizPageState extends State<QuizPage> {
       ),
       const SizedBox(height: 6),
       Text(
-        'Pilih nilai Genesys Point yang benar untuk setiap kartu.',
+        'Select the correct Genesys Point value for each card.',
         style: TextStyle(
           color: context.colors.textMuted,
           fontSize: 12,
@@ -361,7 +361,7 @@ class _QuizPageState extends State<QuizPage> {
               ),
               if (missing)
                 Text(
-                  'BELUM DIJAWAB',
+                  'NOT ANSWERED YET',
                   style: TextStyle(
                     color: context.colors.accent,
                     fontSize: 9,
@@ -598,7 +598,7 @@ class _QuizPageState extends State<QuizPage> {
               ),
               SizedBox(width: 8),
               Text(
-                'QUIZ TIDAK DAPAT DIMUAT',
+                'UNABLE TO LOAD QUIZ',
                 style: TextStyle(
                   color: context.colors.accent,
                   fontSize: 11,
@@ -610,7 +610,7 @@ class _QuizPageState extends State<QuizPage> {
           ),
           const SizedBox(height: 10),
           Text(
-            _error ?? 'Terjadi kesalahan.',
+            _error ?? 'An error occurred.',
             style: TextStyle(
               color: context.colors.textMuted,
               fontSize: 12,
@@ -628,7 +628,7 @@ class _QuizPageState extends State<QuizPage> {
                 });
               },
               icon: const Icon(Icons.refresh, size: 16),
-              label: const Text('Kembali'),
+              label: const Text('Back'),
               style: OutlinedButton.styleFrom(
                 foregroundColor: context.colors.text,
                 side: BorderSide(color: context.colors.borderStrong),

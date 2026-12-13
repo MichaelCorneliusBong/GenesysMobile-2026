@@ -44,7 +44,7 @@ class TierListDetailPage extends ConsumerWidget {
       body: tierListAsync.when(
         loading: () => initialTierList != null
             ? _TierListBody(tierList: initialTierList!)
-            : const LoadingBlock(height: 320, label: 'MEMUAT TIER LIST...'),
+            : const LoadingBlock(height: 320, label: 'LOADING TIER LIST...'),
         error: (error, _) => Padding(
           padding: const EdgeInsets.all(16),
           child: ErrorStateCard(
@@ -61,7 +61,7 @@ class TierListDetailPage extends ConsumerWidget {
                 icon: Icons.military_tech_outlined,
                 title: 'TIER LIST UNAVAILABLE',
                 description:
-                    'Tier list tidak ditemukan atau belum dipublikasikan.',
+                    'Tier list not found or not yet published.',
               ),
             );
           }
@@ -128,8 +128,8 @@ class _TierListBody extends StatelessWidget {
         if (tierList.items.isEmpty)
           const EmptyListState(
             icon: Icons.military_tech_outlined,
-            title: 'TIER LIST KOSONG',
-            description: 'Belum ada archetype yang dimasukkan ke tier list ini.',
+            title: 'EMPTY TIER LIST',
+            description: 'No archetypes added to this tier list yet.',
           )
         else
           ...tierList.tiers.map((tier) {

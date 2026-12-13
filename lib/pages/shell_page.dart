@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import '../models/nav_item.dart';
+import 'bookmarks_page.dart';
 import 'cards_page.dart';
 import 'decks_page.dart';
 import 'guides_page.dart';
 import 'home_page.dart';
+import 'quiz_page.dart';
 import 'tier_list_page.dart';
 import '../theme/app_theme.dart';
 
@@ -87,6 +89,8 @@ class _ShellPageState extends State<ShellPage> {
       const TierListPage(),
       const CardsPage(),
       const GuidesPage(),
+      const BookmarksPage(),
+      const QuizPage(),
     ];
 
     return Scaffold(

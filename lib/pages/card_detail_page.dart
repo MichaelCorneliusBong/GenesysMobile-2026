@@ -40,7 +40,7 @@ class CardDetailPage extends ConsumerWidget {
         ),
       ),
       body: cardAsync.when(
-        loading: () => const LoadingBlock(height: 320, label: 'MEMUAT KARTU...'),
+        loading: () => const LoadingBlock(height: 320, label: 'LOADING CARD...'),
         error: (error, _) => Padding(
           padding: const EdgeInsets.all(16),
           child: ErrorStateCard(
@@ -56,7 +56,7 @@ class CardDetailPage extends ConsumerWidget {
               child: EmptyListState(
                 icon: Icons.search_off,
                 title: 'CARD NOT FOUND',
-                description: 'Kartu tidak ditemukan atau sudah dihapus.',
+                description: 'Card not found or has been removed.',
               ),
             );
           }
@@ -167,7 +167,7 @@ class _CardDetailBody extends ConsumerWidget {
           data: (items) {
             if (items.isEmpty) {
               return Text(
-                'Belum ada data synergy untuk kartu ini.',
+                'No synergy data for this card yet.',
                 style: TextStyle(color: context.colors.textMuted, fontSize: 12),
               );
             }

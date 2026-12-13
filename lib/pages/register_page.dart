@@ -170,7 +170,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 children: [
                   CustomInputField(
                     label: 'Name',
-                    hintText: 'e.g. KaibaDuels',
+                    hintText: 'Name',
                     prefixIcon: Icons.badge_outlined,
                     controller: _nameController,
                     validator: (val) {
@@ -183,7 +183,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   const SizedBox(height: 14),
                   CustomInputField(
                     label: 'Email',
-                    hintText: 'duelab@domain.com',
+                    hintText: 'Email',
                     prefixIcon: Icons.email_outlined,
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
@@ -200,7 +200,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   const SizedBox(height: 14),
                   CustomInputField(
                     label: 'Password',
-                    hintText: '••••••••',
+                    hintText: 'Password',
                     prefixIcon: Icons.lock_outlined,
                     isPassword: true,
                     controller: _passwordController,
@@ -217,7 +217,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   const SizedBox(height: 14),
                   CustomInputField(
                     label: 'Confirm Password',
-                    hintText: '••••••••',
+                    hintText: 'Confirm Password',
                     prefixIcon: Icons.lock_outlined,
                     isPassword: true,
                     controller: _confirmPasswordController,
@@ -361,7 +361,7 @@ class _RegisterPageState extends State<RegisterPage> {
                                     return null;
                                   },
                                   decoration: InputDecoration(
-                                    hintText: 'Your answer',
+                                    hintText: 'Answer',
                                     hintStyle: TextStyle(
                                       color: context.colors.textFaint,
                                       fontSize: 13,

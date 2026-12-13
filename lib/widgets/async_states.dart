@@ -14,7 +14,7 @@ class ErrorStateCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final message = error is GraphqlException
         ? (error as GraphqlException).message
-        : 'Terjadi kesalahan saat memuat data.';
+        : 'An error occurred while loading data.';
 
     return Container(
       width: double.infinity,
@@ -33,7 +33,7 @@ class ErrorStateCard extends StatelessWidget {
                   color: context.colors.accent, size: 18),
               SizedBox(width: 8),
               Text(
-                'GAGAL MEMUAT DATA',
+                'FAILED TO LOAD DATA',
                 style: TextStyle(
                   color: context.colors.accent,
                   fontSize: 11,
@@ -59,7 +59,7 @@ class ErrorStateCard extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh, size: 16),
-                label: const Text('Coba lagi'),
+                label: const Text('Try Again'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: context.colors.text,
                   side: BorderSide(color: context.colors.borderStrong),

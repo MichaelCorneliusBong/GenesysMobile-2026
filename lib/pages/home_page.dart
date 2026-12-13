@@ -15,6 +15,7 @@ import 'article_detail_page.dart';
 import 'articles_page.dart';
 import 'deck_detail_page.dart';
 import 'guide_detail_page.dart';
+import 'shell_page.dart';
 import 'tier_list_detail_page.dart';
 import '../theme/app_theme.dart';
 
@@ -55,7 +56,7 @@ class HomePage extends ConsumerWidget {
               feed.when(
                 loading: () => const LoadingBlock(
                   height: 220,
-                  label: 'MEMUAT DATA GENESYS...',
+                  label: 'LOADING GENESYS DATA...',
                 ),
                 error: (error, _) => ErrorStateCard(
                   error: error,
@@ -76,7 +77,7 @@ class HomePage extends ConsumerWidget {
                         icon: Icons.military_tech_outlined,
                         title: 'NO ACTIVE TIER LIST',
                         description:
-                            'Belum ada tier list yang dipublikasikan saat ini.',
+                            'No tier lists published at this time.',
                       )
                     else
                       TierListCard(
@@ -93,7 +94,7 @@ class HomePage extends ConsumerWidget {
                       const EmptyListState(
                         icon: Icons.style_outlined,
                         title: 'NO DECKS YET',
-                        description: 'Deck list akan muncul di sini.',
+                        description: 'Deck lists will appear here.',
                       )
                     else
                       ...data.latestDecks.map(
@@ -120,7 +121,7 @@ class HomePage extends ConsumerWidget {
                       const EmptyListState(
                         icon: Icons.menu_book_outlined,
                         title: 'NO GUIDES YET',
-                        description: 'Guide strategi akan muncul di sini.',
+                        description: 'Strategy guides will appear here.',
                       )
                     else
                       ...data.latestGuides.map(
@@ -152,7 +153,7 @@ class HomePage extends ConsumerWidget {
                       const EmptyListState(
                         icon: Icons.article_outlined,
                         title: 'NO ARTICLES YET',
-                        description: 'Artikel komunitas akan muncul di sini.',
+                        description: 'Community articles will appear here.',
                       )
                     else
                       ...data.latestArticles.map(
@@ -234,7 +235,8 @@ class HomePage extends ConsumerWidget {
     } else if (feature.id == 'knowledge_quiz') {
       final authRepo = AuthRepository();
       if (authRepo.isLoggedIn) {
-        Navigator.pushNamed(context, '/quiz');
+        Navigator.of(context).popUntil((route) => route.isFirst);
+        ShellPage.activeTabNotifier.value = 6;
       } else {
         Navigator.pushNamed(context, '/login');
       }
