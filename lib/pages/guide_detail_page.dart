@@ -7,6 +7,7 @@ import '../utils/text_utils.dart';
 import '../widgets/async_states.dart';
 import '../widgets/html_content.dart';
 import '../theme/app_theme.dart';
+import '../viewmodels/error_message.dart';
 
 class GuideDetailPage extends ConsumerWidget {
   final String slug;
@@ -44,7 +45,7 @@ class GuideDetailPage extends ConsumerWidget {
         error: (error, _) => Padding(
           padding: const EdgeInsets.all(16),
           child: ErrorStateCard(
-            error: error,
+            message: errorMessage(error),
             onRetry: () => ref.invalidate(guideDetailProvider(slug)),
           ),
         ),

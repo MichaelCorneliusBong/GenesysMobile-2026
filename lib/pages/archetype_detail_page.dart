@@ -9,6 +9,7 @@ import '../widgets/list_tiles.dart';
 import '../widgets/network_art.dart';
 import 'deck_detail_page.dart';
 import '../theme/app_theme.dart';
+import '../viewmodels/error_message.dart';
 
 class ArchetypeDetailPage extends ConsumerWidget {
   final Archetype archetype;
@@ -96,7 +97,7 @@ class ArchetypeDetailPage extends ConsumerWidget {
               label: 'LOADING DECKS...',
             ),
             error: (error, _) => ErrorStateCard(
-              error: error,
+              message: errorMessage(error),
               onRetry: () => ref.invalidate(decksProvider(archetype.slug)),
             ),
             data: (decks) {

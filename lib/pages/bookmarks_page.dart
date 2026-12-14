@@ -1,95 +1,42 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../api/graphql_client.dart';
-import '../data/auth_repository.dart';
-import '../data/bookmark_repository.dart';
-import '../data/catalog_repository.dart';
 import '../models/bookmark.dart';
 import '../widgets/header_section.dart';
+import '../widgets/skeleton.dart';
 import 'deck_detail_page.dart';
-import 'shell_page.dart';
 import '../theme/app_theme.dart';
+import '../viewmodels/auth_view_model.dart';
+import '../viewmodels/bookmarks_view_model.dart';
+import '../viewmodels/shell_view_model.dart';
 
-class BookmarksPage extends StatefulWidget {
+class BookmarksPage extends ConsumerStatefulWidget {
   const BookmarksPage({super.key});
 
   @override
-  State<BookmarksPage> createState() => _BookmarksPageState();
+  ConsumerState<BookmarksPage> createState() => _BookmarksPageState();
 }
 
-class _BookmarksPageState extends State<BookmarksPage> {
-  final AuthRepository _authRepo = AuthRepository();
-  late final BookmarkRepository _bookmarkRepo =
-      BookmarkRepository(_authRepo.session);
-  final CatalogRepository _catalogRepo = CatalogRepository(GraphqlClient());
-
-  List<BookmarkDeck> _decks = const [];
-  String? _error;
-  bool _loading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _authRepo.addListener(_onAuthChanged);
-    _load();
-  }
-
-  @override
-  void dispose() {
-    _authRepo.removeListener(_onAuthChanged);
-    super.dispose();
-  }
-
-  void _onAuthChanged() {
-    if (mounted) _load();
-  }
-
-  Future<void> _load() async {
-    if (!_authRepo.isLoggedIn) {
-      if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _error = null;
-        _decks = const [];
-      });
-      return;
-    }
-
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
-
-    try {
-      final decks = await _bookmarkRepo.fetchBookmarks();
-      if (!mounted) return;
-      setState(() {
-        _decks = decks;
-        _loading = false;
-      });
-    } on BookmarkException catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _error = error.message;
-        _loading = false;
-      });
-    }
-  }
-
+class _BookmarksPageState extends ConsumerState<BookmarksPage> {
   void _openDecks() {
     Navigator.of(context).popUntil((route) => route.isFirst);
-    ShellPage.activeTabNotifier.value = 1;
+    ref.read(shellViewModelProvider.notifier).select(1);
   }
 
   @override
   Widget build(BuildContext context) {
+    final auth = ref.watch(authViewModelProvider);
+    final bookmarks = ref.watch(bookmarksViewModelProvider);
+    final decks = bookmarks.valueOrNull ?? const <BookmarkDeck>[];
+
     return Scaffold(
       backgroundColor: context.colors.background,
       body: SafeArea(
         child: RefreshIndicator(
           color: context.colors.accent,
           backgroundColor: context.colors.surface,
-          onRefresh: _load,
+          onRefresh: () =>
+              ref.read(bookmarksViewModelProvider.notifier).refresh(),
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             physics: const AlwaysScrollableScrollPhysics(
@@ -117,24 +64,18 @@ class _BookmarksPageState extends State<BookmarksPage> {
                 ),
               ),
               const SizedBox(height: 24),
-              if (_loading)
-                SizedBox(
-                  height: 220,
-                  child: Center(
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: context.colors.accent,
-                    ),
-                  ),
-                )
-              else if (!_authRepo.isLoggedIn)
+              if (bookmarks.isLoading)
+                const SkeletonTileList(itemCount: 3)
+              else if (!auth.isLoggedIn)
                 _buildLoginRequired()
-              else if (_error != null)
-                _buildError()
-              else if (_decks.isEmpty)
+              else if (bookmarks.hasError)
+                _buildError(
+                  '${bookmarks.error}',
+                )
+              else if (decks.isEmpty)
                 _buildEmpty()
               else
-                ..._decks.map(_buildDeckTile),
+                ...decks.map(_buildDeckTile),
               const SizedBox(height: 20),
             ],
           ),
@@ -183,7 +124,9 @@ class _BookmarksPageState extends State<BookmarksPage> {
   Future<void> _openDeck(BookmarkDeck deck) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final model = await _catalogRepo.fetchDeckBySlug(deck.slug);
+      final model = await ref
+          .read(bookmarksViewModelProvider.notifier)
+          .openDeck(deck.slug);
       if (!mounted) return;
       if (model == null) {
         messenger.showSnackBar(
@@ -200,7 +143,9 @@ class _BookmarksPageState extends State<BookmarksPage> {
           ),
         ),
       );
-      if (mounted) _load();
+      if (mounted) {
+        ref.read(bookmarksViewModelProvider.notifier).refresh();
+      }
     } catch (_) {
       messenger.showSnackBar(
         const SnackBar(content: Text('Unable to open this deck.')),
@@ -317,7 +262,9 @@ class _BookmarksPageState extends State<BookmarksPage> {
             child: ElevatedButton(
               onPressed: () async {
                 await Navigator.pushNamed(context, '/login');
-                if (mounted) _load();
+                if (mounted) {
+                  ref.read(bookmarksViewModelProvider.notifier).refresh();
+                }
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: context.colors.accent,
@@ -431,7 +378,7 @@ class _BookmarksPageState extends State<BookmarksPage> {
     );
   }
 
-  Widget _buildError() {
+  Widget _buildError(String message) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
@@ -454,7 +401,7 @@ class _BookmarksPageState extends State<BookmarksPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            _error ?? 'An error occurred.',
+            message,
             style: TextStyle(
               color: context.colors.textMuted,
               fontSize: 12,
@@ -463,7 +410,8 @@ class _BookmarksPageState extends State<BookmarksPage> {
           ),
           const SizedBox(height: 14),
           OutlinedButton(
-            onPressed: _load,
+            onPressed: () =>
+                ref.read(bookmarksViewModelProvider.notifier).refresh(),
             style: OutlinedButton.styleFrom(
               foregroundColor: context.colors.text,
               side: BorderSide(color: context.colors.borderStrong),

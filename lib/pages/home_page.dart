@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/auth_repository.dart';
-import '../data/feature_repository.dart';
 import '../models/platform_feature.dart';
 import '../providers/catalog_providers.dart';
 import '../widgets/async_states.dart';
@@ -14,20 +12,22 @@ import '../widgets/section_title.dart';
 import 'article_detail_page.dart';
 import 'deck_detail_page.dart';
 import 'guide_detail_page.dart';
-import 'shell_page.dart';
 import 'tier_list_detail_page.dart';
 import '../theme/app_theme.dart';
+import '../viewmodels/error_message.dart';
+import '../viewmodels/auth_view_model.dart';
+import '../viewmodels/shell_view_model.dart';
 
 class HomePage extends ConsumerWidget {
-  final Function(int)? onNavigateTab;
-  final FeatureRepository _featureRepository = FeatureRepository();
-
-  HomePage({super.key, this.onNavigateTab});
+  const HomePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final List<PlatformFeature> features = _featureRepository.getFeatures();
+    final List<PlatformFeature> features =
+        ref.watch(platformFeaturesProvider);
     final feed = ref.watch(homeFeedProvider);
+    void goToTab(int index) =>
+        ref.read(shellViewModelProvider.notifier).select(index);
 
     return Scaffold(
       backgroundColor: context.colors.background,
@@ -48,8 +48,8 @@ class HomePage extends ConsumerWidget {
               const HeaderSection(),
               const SizedBox(height: 24),
               HeroBanner(
-                onBrowseDecksTap: () => onNavigateTab?.call(1),
-                onSearchCardsTap: () => onNavigateTab?.call(3),
+                onBrowseDecksTap: () => goToTab(1),
+                onSearchCardsTap: () => goToTab(3),
               ),
               const SizedBox(height: 32),
               feed.when(
@@ -58,7 +58,7 @@ class HomePage extends ConsumerWidget {
                   label: 'LOADING GENESYS DATA...',
                 ),
                 error: (error, _) => ErrorStateCard(
-                  error: error,
+                  message: errorMessage(error),
                   onRetry: () => ref.invalidate(homeFeedProvider),
                 ),
                 data: (data) => Column(
@@ -87,7 +87,7 @@ class HomePage extends ConsumerWidget {
                     _sectionHeader(
                       context,
                       'LATEST DECKS',
-                      onViewAll: () => onNavigateTab?.call(1),
+                      onViewAll: () => goToTab(1),
                     ),
                     if (data.latestDecks.isEmpty)
                       const EmptyListState(
@@ -114,7 +114,7 @@ class HomePage extends ConsumerWidget {
                     _sectionHeader(
                       context,
                       'LATEST GUIDES',
-                      onViewAll: () => onNavigateTab?.call(4),
+                      onViewAll: () => goToTab(4),
                     ),
                     if (data.latestGuides.isEmpty)
                       const EmptyListState(
@@ -141,7 +141,7 @@ class HomePage extends ConsumerWidget {
                     _sectionHeader(
                       context,
                       'LATEST ARTICLES',
-                      onViewAll: () => onNavigateTab?.call(7),
+                      onViewAll: () => goToTab(7),
                     ),
                     if (data.latestArticles.isEmpty)
                       const EmptyListState(
@@ -173,7 +173,7 @@ class HomePage extends ConsumerWidget {
               ...features.map(
                 (feature) => FeatureCard(
                   feature: feature,
-                  onTap: () => _handleFeatureTap(context, feature),
+                  onTap: () => _handleFeatureTap(context, ref, feature),
                 ),
               ),
               const SizedBox(height: 20),
@@ -219,18 +219,25 @@ class HomePage extends ConsumerWidget {
     );
   }
 
-  void _handleFeatureTap(BuildContext context, PlatformFeature feature) {
-    if (feature.id == 'deck_db' && onNavigateTab != null) {
-      onNavigateTab!(1);
-    } else if (feature.id == 'card_search' && onNavigateTab != null) {
-      onNavigateTab!(3);
-    } else if (feature.id == 'format_guides' && onNavigateTab != null) {
-      onNavigateTab!(4);
+  void _handleFeatureTap(
+    BuildContext context,
+    WidgetRef ref,
+    PlatformFeature feature,
+  ) {
+    final shell = ref.read(shellViewModelProvider.notifier);
+    if (feature.id == 'deck_db') {
+      shell.select(1);
+    } else if (feature.id == 'card_search') {
+      shell.select(3);
+    } else if (feature.id == 'format_guides') {
+      shell.select(4);
     } else if (feature.id == 'knowledge_quiz') {
-      final authRepo = AuthRepository();
-      if (authRepo.isLoggedIn) {
+      final isLoggedIn =
+          ref.read(authViewModelProvider.select((viewModel) =>
+              viewModel.isLoggedIn));
+      if (isLoggedIn) {
         Navigator.of(context).popUntil((route) => route.isFirst);
-        ShellPage.activeTabNotifier.value = 6;
+        shell.select(6);
       } else {
         Navigator.pushNamed(context, '/login');
       }

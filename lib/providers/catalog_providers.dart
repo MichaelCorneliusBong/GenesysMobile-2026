@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/graphql_client.dart';
 import '../data/catalog_repository.dart';
+import '../data/feature_repository.dart';
 import '../models/archetype.dart';
+import '../models/platform_feature.dart';
 import '../models/article.dart';
 import '../models/card.dart';
 import '../models/deck.dart';
@@ -15,6 +17,10 @@ final graphqlClientProvider = Provider<GraphqlClient>((ref) {
 
 final catalogRepositoryProvider = Provider<CatalogRepository>((ref) {
   return CatalogRepository(ref.watch(graphqlClientProvider));
+});
+
+final platformFeaturesProvider = Provider<List<PlatformFeature>>((ref) {
+  return FeatureRepository().getFeatures();
 });
 
 final cardsProvider = FutureProvider.autoDispose<List<CardModel>>((ref) {

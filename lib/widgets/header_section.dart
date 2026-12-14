@@ -1,18 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../data/auth_repository.dart';
-import '../pages/shell_page.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../theme/app_theme.dart';
+import '../viewmodels/auth_view_model.dart';
+import '../viewmodels/shell_view_model.dart';
 
-class HeaderSection extends StatelessWidget {
+class HeaderSection extends ConsumerWidget {
   final VoidCallback? onProfileTap;
   final VoidCallback? onLogoTap;
 
   const HeaderSection({super.key, this.onProfileTap, this.onLogoTap});
 
   @override
-  Widget build(BuildContext context) {
-    final authRepo = AuthRepository();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isLoggedIn = ref.watch(
+      authViewModelProvider.select((viewModel) => viewModel.isLoggedIn),
+    );
     final colors = context.colors;
 
     return Row(
@@ -21,7 +24,7 @@ class HeaderSection extends StatelessWidget {
           child: Align(
             alignment: Alignment.centerLeft,
             child: InkWell(
-              onTap: onLogoTap ?? () => _goHome(context),
+              onTap: onLogoTap ?? () => _goHome(context, ref),
               borderRadius: BorderRadius.circular(6),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 2),
@@ -67,43 +70,36 @@ class HeaderSection extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        ListenableBuilder(
-          listenable: authRepo,
-          builder: (context, _) {
-            final isLoggedIn = authRepo.isLoggedIn;
-
-            return InkWell(
-              onTap: onProfileTap ??
-                  () {
-                    if (isLoggedIn) {
-                      Navigator.pushNamed(context, '/profile');
-                    } else {
-                      Navigator.pushNamed(context, '/login');
-                    }
-                  },
-              borderRadius: BorderRadius.circular(20),
-              child: Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: colors.accentSoft,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.person_outline,
-                  color: Color(0xFF1E1E24),
-                  size: 20,
-                ),
-              ),
-            );
-          },
+        InkWell(
+          onTap: onProfileTap ??
+              () {
+                if (isLoggedIn) {
+                  Navigator.pushNamed(context, '/profile');
+                } else {
+                  Navigator.pushNamed(context, '/login');
+                }
+              },
+          borderRadius: BorderRadius.circular(20),
+          child: Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: colors.accentSoft,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.person_outline,
+              color: Color(0xFF1E1E24),
+              size: 20,
+            ),
+          ),
         ),
       ],
     );
   }
 
-  void _goHome(BuildContext context) {
+  void _goHome(BuildContext context, WidgetRef ref) {
     Navigator.of(context).popUntil((route) => route.isFirst);
-    ShellPage.activeTabNotifier.value = 0;
+    ref.read(shellViewModelProvider.notifier).goHome();
   }
 }

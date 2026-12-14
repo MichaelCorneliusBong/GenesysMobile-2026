@@ -9,6 +9,7 @@ import '../widgets/list_tiles.dart';
 import '../widgets/network_art.dart';
 import 'archetype_detail_page.dart';
 import '../theme/app_theme.dart';
+import '../viewmodels/error_message.dart';
 
 class TierListDetailPage extends ConsumerWidget {
   final int tierListId;
@@ -48,7 +49,7 @@ class TierListDetailPage extends ConsumerWidget {
         error: (error, _) => Padding(
           padding: const EdgeInsets.all(16),
           child: ErrorStateCard(
-            error: error,
+            message: errorMessage(error),
             onRetry: () => ref.invalidate(tierListDetailProvider(tierListId)),
           ),
         ),

@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
-import '../data/auth_repository.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../viewmodels/auth_view_model.dart';
 import '../widgets/custom_input_field.dart';
 import 'otp_page.dart';
 import '../widgets/header_section.dart';
 import '../theme/app_theme.dart';
 
-class RegisterPage extends StatefulWidget {
+class RegisterPage extends ConsumerStatefulWidget {
   const RegisterPage({super.key});
 
   @override
-  State<RegisterPage> createState() => _RegisterPageState();
+  ConsumerState<RegisterPage> createState() => _RegisterPageState();
 }
 
-class _RegisterPageState extends State<RegisterPage> {
+class _RegisterPageState extends ConsumerState<RegisterPage> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -20,39 +21,10 @@ class _RegisterPageState extends State<RegisterPage> {
   final _confirmPasswordController = TextEditingController();
   final _captchaController = TextEditingController();
 
-  final AuthRepository _authRepo = AuthRepository();
-
-  bool _isSubmitting = false;
-  bool _challengeLoading = true;
-  String? _challengeError;
-  String? _captchaQuestion;
-
   @override
   void initState() {
     super.initState();
-    _loadChallenge();
-  }
-
-  Future<void> _loadChallenge() async {
-    setState(() {
-      _challengeLoading = true;
-      _challengeError = null;
-    });
-    try {
-      final challenge = await _authRepo.fetchRegisterChallenge();
-      if (!mounted) return;
-      setState(() {
-        _captchaQuestion = challenge.question;
-        _challengeLoading = false;
-      });
-    } on AuthException catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _captchaQuestion = null;
-        _challengeError = error.message;
-        _challengeLoading = false;
-      });
-    }
+    ref.read(authViewModelProvider.notifier).loadRegisterChallenge();
   }
 
   @override
@@ -66,9 +38,11 @@ class _RegisterPageState extends State<RegisterPage> {
   }
 
   Future<void> _submitRegister() async {
-    if (_isSubmitting) return;
+    if (ref.read(authViewModelProvider).isBusy) return;
     if (!_formKey.currentState!.validate()) return;
-    if (_captchaQuestion == null) {
+
+    final viewModel = ref.read(authViewModelProvider.notifier);
+    if (ref.read(authViewModelProvider).challengeQuestion == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -85,9 +59,7 @@ class _RegisterPageState extends State<RegisterPage> {
     final password = _passwordController.text.trim();
     final captchaAnswer = _captchaController.text.trim();
 
-    setState(() => _isSubmitting = true);
-    try {
-      await _authRepo.register(
+    final outcome = await viewModel.register(
         name: name,
         email: email,
         password: password,
@@ -95,48 +67,51 @@ class _RegisterPageState extends State<RegisterPage> {
         captcha: captchaAnswer,
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Registration Successful! Welcome, $name.'),
-          backgroundColor: context.colors.surfaceAlt,
-          duration: const Duration(seconds: 2),
-        ),
-      );
-      Navigator.pop(context);
-    } on OtpRequiredException catch (error) {
-      if (!mounted) return;
-      final verified = await Navigator.push<bool>(
-        context,
-        MaterialPageRoute(builder: (_) => OtpPage(email: error.email)),
-      );
-      if (!mounted) return;
-      if (verified == true) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Registration Successful! Welcome, $name.'),
-            backgroundColor: context.colors.surfaceAlt,
-            duration: const Duration(seconds: 2),
-          ),
-        );
-        Navigator.pop(context);
-      }
-    } on AuthException catch (error) {
-      if (!mounted) return;
+
+    if (!mounted) return;
+
+    if (outcome == RegisterOutcome.failed) {
       _captchaController.clear();
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(error.message),
+          content: Text(
+            ref.read(authViewModelProvider).error ??
+                'Registration failed. Please try again.',
+          ),
           backgroundColor: context.colors.surfaceAlt,
         ),
       );
-      await _loadChallenge();
-    } finally {
-      if (mounted) setState(() => _isSubmitting = false);
+      await viewModel.loadRegisterChallenge();
+      return;
     }
+
+    if (outcome == RegisterOutcome.otpRequired) {
+      final otpEmail = ref.read(authViewModelProvider).otpEmail;
+      final verified = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(builder: (_) => OtpPage(email: otpEmail ?? '')),
+      );
+      if (!mounted || verified != true) return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Registration Successful! Welcome, $name.'),
+        backgroundColor: context.colors.surfaceAlt,
+        duration: const Duration(seconds: 2),
+      ),
+    );
+    Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
+    final auth = ref.watch(authViewModelProvider);
+    final isBusy = auth.isBusy;
+    final challengeLoading = auth.challengeLoading;
+    final challengeError = auth.challengeError;
+    final captchaQuestion = auth.challengeQuestion;
+
     return Scaffold(
       backgroundColor: context.colors.background,
       body: SafeArea(
@@ -257,7 +232,7 @@ class _RegisterPageState extends State<RegisterPage> {
                                 ),
                               ],
                             ),
-                            _challengeLoading
+                            challengeLoading
                                 ? SizedBox(
                                     width: 14,
                                     height: 14,
@@ -279,7 +254,7 @@ class _RegisterPageState extends State<RegisterPage> {
                           ],
                         ),
                         const SizedBox(height: 10),
-                        if (_challengeError != null) ...[
+                        if (challengeError != null) ...[
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -291,7 +266,7 @@ class _RegisterPageState extends State<RegisterPage> {
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  _challengeError!,
+                                  challengeError,
                                   style: TextStyle(
                                     color: context.colors.accentSoft,
                                     fontSize: 12,
@@ -303,7 +278,9 @@ class _RegisterPageState extends State<RegisterPage> {
                           ),
                           const SizedBox(height: 8),
                           TextButton.icon(
-                            onPressed: _loadChallenge,
+                            onPressed: () => ref
+                                .read(authViewModelProvider.notifier)
+                                .loadRegisterChallenge(),
                             icon: const Icon(Icons.refresh, size: 14),
                             label: const Text('Retry verification'),
                             style: TextButton.styleFrom(
@@ -326,7 +303,7 @@ class _RegisterPageState extends State<RegisterPage> {
                                   color: context.colors.chip,
                                   borderRadius: BorderRadius.circular(4),
                                 ),
-                                child: _challengeLoading
+                                child: challengeLoading
                                     ? SizedBox(
                                         width: 16,
                                         height: 16,
@@ -336,7 +313,7 @@ class _RegisterPageState extends State<RegisterPage> {
                                         ),
                                       )
                                     : Text(
-                                        _captchaQuestion ?? '—',
+                                        captchaQuestion ?? '—',
                                         style: TextStyle(
                                           color: context.colors.text,
                                           fontWeight: FontWeight.bold,
@@ -349,7 +326,7 @@ class _RegisterPageState extends State<RegisterPage> {
                                 child: TextFormField(
                                   controller: _captchaController,
                                   keyboardType: TextInputType.number,
-                                  enabled: !_challengeLoading,
+                                  enabled: !challengeLoading,
                                   style: TextStyle(
                                     color: context.colors.text,
                                     fontSize: 14,
@@ -398,7 +375,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     width: double.infinity,
                     height: 48,
                     child: ElevatedButton(
-                      onPressed: _isSubmitting ? null : _submitRegister,
+                      onPressed: isBusy ? null : _submitRegister,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: context.colors.accent,
                         foregroundColor: Colors.white,
@@ -408,7 +385,7 @@ class _RegisterPageState extends State<RegisterPage> {
                           borderRadius: BorderRadius.circular(6),
                         ),
                       ),
-                      child: _isSubmitting
+                      child: isBusy
                           ? SizedBox(
                               width: 18,
                               height: 18,

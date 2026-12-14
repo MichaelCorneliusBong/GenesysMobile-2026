@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../models/nav_item.dart';
+import '../viewmodels/shell_view_model.dart';
 import 'articles_page.dart';
 import 'bookmarks_page.dart';
 import 'cards_page.dart';
@@ -10,19 +13,10 @@ import 'quiz_page.dart';
 import 'tier_list_page.dart';
 import '../theme/app_theme.dart';
 
-class ShellPage extends StatefulWidget {
-  static final ValueNotifier<int> activeTabNotifier = ValueNotifier<int>(0);
-
+class ShellPage extends ConsumerWidget {
   const ShellPage({super.key});
 
-  @override
-  State<ShellPage> createState() => _ShellPageState();
-}
-
-class _ShellPageState extends State<ShellPage> {
-  int _currentIndex = ShellPage.activeTabNotifier.value;
-
-  final List<NavItem> _navItems = const [
+  static const List<NavItem> _navItems = [
     NavItem(
       index: 0,
       label: 'HOME',
@@ -62,43 +56,18 @@ class _ShellPageState extends State<ShellPage> {
   ];
 
   @override
-  void initState() {
-    super.initState();
-    ShellPage.activeTabNotifier.addListener(_onActiveTabChanged);
-  }
+  Widget build(BuildContext context, WidgetRef ref) {
+    final currentIndex = ref.watch(shellViewModelProvider);
 
-  @override
-  void dispose() {
-    ShellPage.activeTabNotifier.removeListener(_onActiveTabChanged);
-    super.dispose();
-  }
-
-  void _onActiveTabChanged() {
-    if (mounted) {
-      setState(() {
-        _currentIndex = ShellPage.activeTabNotifier.value;
-      });
-    }
-  }
-
-  void _onTabSelected(int index) {
-    setState(() {
-      _currentIndex = index;
-      ShellPage.activeTabNotifier.value = index;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final List<Widget> pages = [
-      HomePage(onNavigateTab: _onTabSelected),
-      const DecksPage(),
-      const TierListPage(),
-      const CardsPage(),
-      const GuidesPage(),
-      const BookmarksPage(),
-      const QuizPage(),
-      const ArticlesPage(),
+    final List<Widget> pages = const [
+      HomePage(),
+      DecksPage(),
+      TierListPage(),
+      CardsPage(),
+      GuidesPage(),
+      BookmarksPage(),
+      QuizPage(),
+      ArticlesPage(),
     ];
 
     return Scaffold(
@@ -111,8 +80,8 @@ class _ShellPageState extends State<ShellPage> {
           );
         },
         child: KeyedSubtree(
-          key: ValueKey<int>(_currentIndex),
-          child: pages[_currentIndex],
+          key: ValueKey<int>(currentIndex),
+          child: pages[currentIndex],
         ),
       ),
       bottomNavigationBar: Container(
@@ -129,13 +98,16 @@ class _ShellPageState extends State<ShellPage> {
         child: SafeArea(
           child: Row(
             children: _navItems.map((item) {
-              final isSelected = _currentIndex == item.index;
+              final isSelected = currentIndex == item.index;
               final color =
                   isSelected ? context.colors.accent : context.colors.textMuted;
 
               return Expanded(
                 child: InkWell(
-                  onTap: () => _onTabSelected(item.index),
+                  onTap: () =>
+                      ref.read(shellViewModelProvider.notifier).select(
+                            item.index,
+                          ),
                   splashColor: Colors.transparent,
                   highlightColor: Colors.transparent,
                   child: Padding(

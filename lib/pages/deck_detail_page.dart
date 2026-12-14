@@ -3,8 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/auth_repository.dart';
-import '../data/bookmark_repository.dart';
 import '../models/deck.dart';
 import '../providers/catalog_providers.dart';
 import '../utils/text_utils.dart';
@@ -13,6 +11,8 @@ import '../widgets/html_content.dart';
 import '../widgets/network_art.dart';
 import 'card_detail_page.dart';
 import '../theme/app_theme.dart';
+import '../viewmodels/error_message.dart';
+import '../viewmodels/bookmarks_view_model.dart';
 
 class DeckDetailPage extends ConsumerStatefulWidget {
   final int deckId;
@@ -29,83 +29,32 @@ class DeckDetailPage extends ConsumerStatefulWidget {
 }
 
 class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
-  final AuthRepository _authRepo = AuthRepository();
-  late final BookmarkRepository _bookmarkRepo =
-      BookmarkRepository(_authRepo.session);
-
-  bool _bookmarked = false;
-  bool _bookmarkBusy = false;
-  String? _deckSlug;
-
-  @override
-  void initState() {
-    super.initState();
-    _deckSlug = widget.initialDeck?.slug;
-    unawaited(_loadBookmark());
-  }
-
-  Future<String?> _resolveSlug() async {
-    final known = _deckSlug;
-    if (known != null && known.isNotEmpty) return known;
-    final initial = widget.initialDeck?.slug;
-    if (initial != null && initial.isNotEmpty) {
-      _deckSlug = initial;
-      return initial;
-    }
-    try {
-      final deck = await ref.read(deckDetailProvider(widget.deckId).future);
-      final slug = deck?.slug;
-      if (slug != null && slug.isNotEmpty) {
-        _deckSlug = slug;
-        return slug;
-      }
-    } catch (_) {
-      return null;
-    }
-    return null;
-  }
-
-  Future<void> _loadBookmark() async {
-    if (!_authRepo.isLoggedIn) return;
-    final slug = await _resolveSlug();
-    if (slug == null) return;
-    try {
-      final slugs = await _bookmarkRepo.fetchBookmarkSlugs();
-      if (!mounted) return;
-      setState(() => _bookmarked = slugs.contains(slug));
-    } on BookmarkException {
-      return;
-    }
-  }
+  DeckBookmarkArgs get _bookmarkArgs => (
+        deckId: widget.deckId,
+        slug: widget.initialDeck?.slug,
+      );
 
   Future<void> _toggleBookmark() async {
-    if (_bookmarkBusy) return;
+    final result = await ref
+        .read(deckBookmarkViewModelProvider(_bookmarkArgs).notifier)
+        .toggle();
+    if (!mounted) return;
 
-    if (!_authRepo.isLoggedIn) {
+    if (result.needsLogin) {
       await Navigator.pushNamed(context, '/login');
-      if (!mounted || !_authRepo.isLoggedIn) return;
-      await _loadBookmark();
+      if (!mounted) return;
+      ref.invalidate(deckBookmarkViewModelProvider(_bookmarkArgs));
       return;
     }
-
-    final slug = await _resolveSlug();
-    if (slug == null) {
-      _showSnack('This deck can not be bookmarked right now.');
+    if (result.error != null) {
+      _showSnack(result.error!);
       return;
     }
-
-    setState(() => _bookmarkBusy = true);
-    try {
-      final saved = await _bookmarkRepo.toggleBookmark(slug);
-      if (!mounted) return;
-      setState(() => _bookmarked = saved);
-      _showSnack(saved ? 'Deck saved to bookmarks.' : 'Bookmark removed.');
-    } on BookmarkException catch (error) {
-      if (!mounted) return;
-      _showSnack(error.message);
-    } finally {
-      if (mounted) setState(() => _bookmarkBusy = false);
-    }
+    _showSnack(
+      (result.saved ?? false)
+          ? 'Deck saved to bookmarks.'
+          : 'Bookmark removed.',
+    );
   }
 
   void _showSnack(String message) {
@@ -120,6 +69,10 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
   @override
   Widget build(BuildContext context) {
     final deckAsync = ref.watch(deckDetailProvider(widget.deckId));
+    final bookmarkState =
+        ref.watch(deckBookmarkViewModelProvider(_bookmarkArgs)).valueOrNull;
+    final bookmarked = bookmarkState?.bookmarked ?? false;
+    final bookmarkBusy = bookmarkState?.busy ?? false;
 
     return Scaffold(
       backgroundColor: context.colors.background,
@@ -137,9 +90,9 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
         ),
         actions: [
           IconButton(
-            onPressed: _bookmarkBusy ? null : _toggleBookmark,
-            tooltip: _bookmarked ? 'Remove bookmark' : 'Save deck',
-            icon: _bookmarkBusy
+            onPressed: bookmarkBusy ? null : _toggleBookmark,
+            tooltip: bookmarked ? 'Remove bookmark' : 'Save deck',
+            icon: bookmarkBusy
                 ? SizedBox(
                     width: 18,
                     height: 18,
@@ -149,10 +102,8 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
                     ),
                   )
                 : Icon(
-                    _bookmarked
-                        ? Icons.bookmark
-                        : Icons.bookmark_outline,
-                    color: _bookmarked
+                    bookmarked ? Icons.bookmark : Icons.bookmark_outline,
+                    color: bookmarked
                         ? context.colors.accent
                         : context.colors.text,
                   ),
@@ -166,7 +117,7 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
         error: (error, _) => Padding(
           padding: const EdgeInsets.all(16),
           child: ErrorStateCard(
-            error: error,
+            message: errorMessage(error),
             onRetry: () => ref.invalidate(deckDetailProvider(widget.deckId)),
           ),
         ),

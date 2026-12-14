@@ -30,11 +30,7 @@ class RegisterChallenge {
 }
 
 class AuthRepository extends ChangeNotifier {
-  static final AuthRepository _instance = AuthRepository._internal();
-
-  factory AuthRepository() => _instance;
-
-  AuthRepository._internal();
+  AuthRepository();
 
   static const String _userKey = 'genesys_web_user_v1';
   static const String _accountSettings = 'Account Settings';

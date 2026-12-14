@@ -1,24 +1,23 @@
 import 'package:flutter/material.dart';
-import '../data/auth_repository.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../viewmodels/auth_view_model.dart';
 import '../widgets/custom_input_field.dart';
 import 'otp_page.dart';
 import '../widgets/header_section.dart';
 import '../theme/app_theme.dart';
 
-class LoginPage extends StatefulWidget {
+class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
 
   @override
-  State<LoginPage> createState() => _LoginPageState();
+  ConsumerState<LoginPage> createState() => _LoginPageState();
 }
 
-class _LoginPageState extends State<LoginPage> {
+class _LoginPageState extends ConsumerState<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final AuthRepository _authRepo = AuthRepository();
 
-  bool _isSubmitting = false;
   String? _errorMessage;
 
   @override
@@ -29,60 +28,48 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _submitLogin() async {
-    if (_isSubmitting) return;
+    if (ref.read(authViewModelProvider).isBusy) return;
     setState(() => _errorMessage = null);
     if (!_formKey.currentState!.validate()) return;
 
     final email = _emailController.text.trim();
     final password = _passwordController.text;
+    final viewModel = ref.read(authViewModelProvider.notifier);
 
-    setState(() => _isSubmitting = true);
-    try {
-      await _authRepo.login(
-        email,
-        password,
-        remember: _authRepo.rememberMe,
-      );
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Welcome back, ${_authRepo.currentUser?.name ?? 'Duelist'}!',
-          ),
-          backgroundColor: context.colors.surfaceAlt,
-          duration: const Duration(seconds: 2),
-        ),
-      );
-      Navigator.pop(context);
-    } on OtpRequiredException catch (error) {
-      if (!mounted) return;
+    final outcome = await viewModel.login(email, password);
+    if (!mounted) return;
+
+    if (outcome == LoginOutcome.failed) {
+      setState(() => _errorMessage = ref.read(authViewModelProvider).error);
+      return;
+    }
+
+    if (outcome == LoginOutcome.otpRequired) {
+      final otpEmail = ref.read(authViewModelProvider).otpEmail;
       final verified = await Navigator.push<bool>(
         context,
-        MaterialPageRoute(builder: (_) => OtpPage(email: error.email)),
+        MaterialPageRoute(builder: (_) => OtpPage(email: otpEmail ?? '')),
       );
-      if (!mounted) return;
-      if (verified == true) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Welcome back, ${_authRepo.currentUser?.name ?? 'Duelist'}!',
-            ),
-            backgroundColor: context.colors.surfaceAlt,
-            duration: const Duration(seconds: 2),
-          ),
-        );
-        Navigator.pop(context);
-      }
-    } on AuthException catch (error) {
-      if (!mounted) return;
-      setState(() => _errorMessage = error.message);
-    } finally {
-      if (mounted) setState(() => _isSubmitting = false);
+      if (!mounted || verified != true) return;
     }
+
+    final name = ref.read(authViewModelProvider).user?.name ?? 'Duelist';
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Welcome back, $name!'),
+        backgroundColor: context.colors.surfaceAlt,
+        duration: const Duration(seconds: 2),
+      ),
+    );
+    Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
+    final isBusy = ref.watch(
+      authViewModelProvider.select((viewModel) => viewModel.isBusy),
+    );
+
     return Scaffold(
       backgroundColor: context.colors.background,
       body: SafeArea(
@@ -215,39 +202,38 @@ class _LoginPageState extends State<LoginPage> {
                     },
                   ),
                   const SizedBox(height: 12),
-                  ListenableBuilder(
-                    listenable: _authRepo,
-                    builder: (context, _) {
-                      return Row(
-                        children: [
-                          Theme(
-                            data: ThemeData(
-                                unselectedWidgetColor: context.colors.textFaint),
-                            child: Checkbox(
-                              value: _authRepo.rememberMe,
-                              activeColor: context.colors.accent,
-                              onChanged: (val) {
-                                _authRepo.setRememberMe(val ?? false);
-                              },
+                  Row(
+                    children: [
+                      Theme(
+                        data: ThemeData(
+                            unselectedWidgetColor: context.colors.textFaint),
+                        child: Checkbox(
+                          value: ref.watch(
+                            authViewModelProvider.select(
+                              (viewModel) => viewModel.rememberMe,
                             ),
                           ),
-                          Text(
-                            'Remember Me',
-                            style: TextStyle(
-                              color: context.colors.textMuted,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      );
-                    },
+                          activeColor: context.colors.accent,
+                          onChanged: (val) => ref
+                              .read(authViewModelProvider.notifier)
+                              .setRememberMe(val ?? false),
+                        ),
+                      ),
+                      Text(
+                        'Remember Me',
+                        style: TextStyle(
+                          color: context.colors.textMuted,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 20),
                   SizedBox(
                     width: double.infinity,
                     height: 48,
                     child: ElevatedButton(
-                      onPressed: _isSubmitting ? null : _submitLogin,
+                      onPressed: isBusy ? null : _submitLogin,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: context.colors.accent,
                         foregroundColor: Colors.white,
@@ -257,7 +243,7 @@ class _LoginPageState extends State<LoginPage> {
                           borderRadius: BorderRadius.circular(6),
                         ),
                       ),
-                      child: _isSubmitting
+                      child: isBusy
                           ? SizedBox(
                               width: 18,
                               height: 18,

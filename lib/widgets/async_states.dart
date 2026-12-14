@@ -1,22 +1,17 @@
 import 'package:flutter/material.dart';
 
-import '../api/graphql_client.dart';
 import 'empty_state_card.dart';
 import 'skeleton.dart';
 import '../theme/app_theme.dart';
 
 class ErrorStateCard extends StatelessWidget {
-  final Object error;
+  final String message;
   final VoidCallback? onRetry;
 
-  const ErrorStateCard({super.key, required this.error, this.onRetry});
+  const ErrorStateCard({super.key, required this.message, this.onRetry});
 
   @override
   Widget build(BuildContext context) {
-    final message = error is GraphqlException
-        ? (error as GraphqlException).message
-        : 'An error occurred while loading data.';
-
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),

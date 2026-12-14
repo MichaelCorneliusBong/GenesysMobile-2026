@@ -1,25 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/auth_repository.dart';
+import '../viewmodels/auth_view_model.dart';
 import '../widgets/header_section.dart';
 import '../widgets/section_badge.dart';
 import '../theme/app_theme.dart';
 
-class OtpPage extends StatefulWidget {
+class OtpPage extends ConsumerStatefulWidget {
   final String email;
 
   const OtpPage({super.key, required this.email});
 
   @override
-  State<OtpPage> createState() => _OtpPageState();
+  ConsumerState<OtpPage> createState() => _OtpPageState();
 }
 
-class _OtpPageState extends State<OtpPage> {
+class _OtpPageState extends ConsumerState<OtpPage> {
   final TextEditingController _otpController = TextEditingController();
-  final AuthRepository _authRepo = AuthRepository();
 
-  bool _isVerifying = false;
   String? _errorMessage;
 
   @override
@@ -29,7 +28,7 @@ class _OtpPageState extends State<OtpPage> {
   }
 
   Future<void> _verify() async {
-    if (_isVerifying) return;
+    if (ref.read(authViewModelProvider).isBusy) return;
 
     final code = _otpController.text.trim();
     if (code.length != 6) {
@@ -37,24 +36,25 @@ class _OtpPageState extends State<OtpPage> {
       return;
     }
 
-    setState(() {
-      _isVerifying = true;
-      _errorMessage = null;
-    });
-    try {
-      await _authRepo.verifyOtp(code);
-      if (!mounted) return;
+    setState(() => _errorMessage = null);
+    final verified =
+        await ref.read(authViewModelProvider.notifier).verifyOtp(code);
+    if (!mounted) return;
+    if (verified) {
       Navigator.pop(context, true);
-    } on AuthException catch (error) {
-      if (!mounted) return;
-      setState(() => _errorMessage = error.message);
-    } finally {
-      if (mounted) setState(() => _isVerifying = false);
+    } else {
+      setState(() => _errorMessage =
+          ref.read(authViewModelProvider).error ??
+              'Invalid OTP code. Please check your email.');
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isBusy = ref.watch(
+      authViewModelProvider.select((viewModel) => viewModel.isBusy),
+    );
+
     return Scaffold(
       backgroundColor: context.colors.background,
       body: SafeArea(
@@ -174,7 +174,7 @@ class _OtpPageState extends State<OtpPage> {
               width: double.infinity,
               height: 48,
               child: ElevatedButton(
-                onPressed: _isVerifying ? null : _verify,
+                onPressed: isBusy ? null : _verify,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: context.colors.accent,
                   foregroundColor: Colors.white,
@@ -184,7 +184,7 @@ class _OtpPageState extends State<OtpPage> {
                     borderRadius: BorderRadius.circular(6),
                   ),
                 ),
-                child: _isVerifying
+                child: isBusy
                     ? SizedBox(
                         width: 18,
                         height: 18,

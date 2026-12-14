@@ -8,6 +8,7 @@ import '../widgets/list_tiles.dart';
 import '../widgets/section_badge.dart';
 import 'tier_list_detail_page.dart';
 import '../theme/app_theme.dart';
+import '../viewmodels/error_message.dart';
 
 class TierListPage extends ConsumerWidget {
   const TierListPage({super.key});
@@ -61,7 +62,7 @@ class TierListPage extends ConsumerWidget {
                   label: 'LOADING TIER LISTS...',
                 ),
                 error: (error, _) => ErrorStateCard(
-                  error: error,
+                  message: errorMessage(error),
                   onRetry: () => ref.invalidate(tierListsProvider),
                 ),
                 data: (tierLists) {

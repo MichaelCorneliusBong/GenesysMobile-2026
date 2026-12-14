@@ -9,6 +9,7 @@ import '../widgets/list_tiles.dart';
 import '../widgets/section_badge.dart';
 import 'article_detail_page.dart';
 import '../theme/app_theme.dart';
+import '../viewmodels/error_message.dart';
 
 class ArticlesPage extends ConsumerWidget {
   const ArticlesPage({super.key});
@@ -58,7 +59,7 @@ class ArticlesPage extends ConsumerWidget {
               articlesAsync.when(
                 loading: () => const SkeletonTileList(itemCount: 3),
                 error: (error, _) => ErrorStateCard(
-                  error: error,
+                  message: errorMessage(error),
                   onRetry: () => ref.invalidate(articlesProvider),
                 ),
                 data: (articles) {

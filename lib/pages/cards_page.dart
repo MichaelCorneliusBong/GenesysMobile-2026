@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/card.dart';
-import '../providers/catalog_providers.dart';
+import '../viewmodels/cards_view_model.dart';
 import '../widgets/async_states.dart';
 import '../widgets/card_grid_item.dart';
 import '../widgets/header_section.dart';
@@ -11,57 +11,7 @@ import '../widgets/section_badge.dart';
 import '../widgets/skeleton.dart';
 import 'card_detail_page.dart';
 import '../theme/app_theme.dart';
-
-class CardFilters {
-  final String? type;
-  final String? attribute;
-  final int? level;
-  final int? minGp;
-  final int? maxGp;
-  final String sort;
-
-  const CardFilters({
-    this.type,
-    this.attribute,
-    this.level,
-    this.minGp,
-    this.maxGp,
-    this.sort = 'default',
-  });
-
-  int get activeCount {
-    var count = 0;
-    if (type != null) count++;
-    if (attribute != null) count++;
-    if (level != null) count++;
-    if (minGp != null || maxGp != null) count++;
-    return count;
-  }
-
-  bool get hasSortOnly => activeCount == 0 && sort == 'default';
-
-  CardFilters copyWith({
-    String? type,
-    String? attribute,
-    int? level,
-    int? minGp,
-    int? maxGp,
-    String? sort,
-    bool clearType = false,
-    bool clearAttribute = false,
-    bool clearLevel = false,
-    bool clearGp = false,
-  }) {
-    return CardFilters(
-      type: clearType ? null : (type ?? this.type),
-      attribute: clearAttribute ? null : (attribute ?? this.attribute),
-      level: clearLevel ? null : (level ?? this.level),
-      minGp: clearGp ? null : (minGp ?? this.minGp),
-      maxGp: clearGp ? null : (maxGp ?? this.maxGp),
-      sort: sort ?? this.sort,
-    );
-  }
-}
+import '../viewmodels/error_message.dart';
 
 class CardsPage extends ConsumerStatefulWidget {
   const CardsPage({super.key});
@@ -71,14 +21,8 @@ class CardsPage extends ConsumerStatefulWidget {
 }
 
 class _CardsPageState extends ConsumerState<CardsPage> {
-  static const int _pageSize = 50;
-
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
-  String _query = '';
-  CardFilters _filters = const CardFilters();
-  int _visibleCount = _pageSize;
-  int _filteredCount = 0;
 
   @override
   void initState() {
@@ -98,101 +42,14 @@ class _CardsPageState extends ConsumerState<CardsPage> {
     if (!_scrollController.hasClients) return;
     final position = _scrollController.position;
     if (position.pixels >= position.maxScrollExtent - 400) {
-      _loadMore();
+      ref.read(cardsViewModelProvider.notifier).loadMore();
     }
   }
 
-  void _loadMore() {
-    if (_visibleCount >= _filteredCount) return;
-    setState(() => _visibleCount += _pageSize);
-  }
-
-  void _resetPaging() {
-    _visibleCount = _pageSize;
-  }
-
-  static const List<String> _typeOrder = [
-    'normal',
-    'ritual',
-    'effect',
-    'tuner',
-    'fusion',
-    'synchro',
-    'xyz',
-    'pendulum',
-    'link',
-    'spell',
-    'trap',
-  ];
-
-  int _typeRank(String type) {
-    final lower = type.toLowerCase();
-    final index =
-        _typeOrder.indexWhere((keyword) => lower.contains(keyword));
-    return index == -1 ? _typeOrder.length : index;
-  }
-
-  List<CardModel> _apply(List<CardModel> cards) {
-    final query = _query.trim().toLowerCase();
-    final filtered = cards.where((card) {
-      if (query.isNotEmpty) {
-        final haystack =
-            '${card.name} ${card.type} ${card.race ?? ''} '
-                    '${card.attributeName ?? card.attribute ?? ''} '
-                    '${card.description ?? ''}'
-                .toLowerCase();
-        if (!haystack.contains(query)) return false;
-      }
-      if (_filters.type != null && card.type != _filters.type) return false;
-      if (_filters.attribute != null &&
-          (card.attributeName ?? card.attribute) != _filters.attribute) {
-        return false;
-      }
-      if (_filters.level != null && card.level != _filters.level) return false;
-      if (_filters.minGp != null && card.genesysPoints < _filters.minGp!) {
-        return false;
-      }
-      if (_filters.maxGp != null && card.genesysPoints > _filters.maxGp!) {
-        return false;
-      }
-      return true;
-    }).toList();
-
-    switch (_filters.sort) {
-      case 'name_desc':
-        filtered.sort((a, b) => b.name.toLowerCase().compareTo(
-              a.name.toLowerCase(),
-            ));
-        break;
-      case 'gp_desc':
-        filtered.sort((a, b) {
-          final gp = b.genesysPoints.compareTo(a.genesysPoints);
-          return gp != 0 ? gp : a.name.compareTo(b.name);
-        });
-        break;
-      case 'gp_asc':
-        filtered.sort((a, b) {
-          final gp = a.genesysPoints.compareTo(b.genesysPoints);
-          return gp != 0 ? gp : a.name.compareTo(b.name);
-        });
-        break;
-      case 'type':
-        filtered.sort((a, b) {
-          final rank = _typeRank(a.type).compareTo(_typeRank(b.type));
-          return rank != 0 ? rank : a.name.compareTo(b.name);
-        });
-        break;
-      case 'default':
-        break;
-      default:
-        filtered.sort((a, b) => a.name.toLowerCase().compareTo(
-              b.name.toLowerCase(),
-            ));
-    }
-    return filtered;
-  }
-
-  Future<void> _openFilters(List<CardModel> cards) async {
+  Future<void> _openFilters(
+    CardFilters initial,
+    List<CardModel> cards,
+  ) async {
     final result = await showModalBottomSheet<CardFilters>(
       context: context,
       backgroundColor: context.colors.surface,
@@ -201,21 +58,19 @@ class _CardsPageState extends ConsumerState<CardsPage> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (_) => _CardFilterSheet(
-        initial: _filters,
+        initial: initial,
         cards: cards,
       ),
     );
     if (result != null) {
-      setState(() {
-        _filters = result;
-        _resetPaging();
-      });
+      ref.read(cardsViewModelProvider.notifier).applyFilters(result);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final cardsAsync = ref.watch(cardsProvider);
+    final cardsAsync = ref.watch(cardsViewModelProvider);
+    final query = cardsAsync.valueOrNull?.query ?? '';
 
     return Scaffold(
       backgroundColor: context.colors.background,
@@ -249,10 +104,8 @@ class _CardsPageState extends ConsumerState<CardsPage> {
             const SizedBox(height: 20),
             TextField(
               controller: _searchController,
-              onChanged: (value) => setState(() {
-                _query = value;
-                _resetPaging();
-              }),
+              onChanged: (value) =>
+                  ref.read(cardsViewModelProvider.notifier).search(value),
               textInputAction: TextInputAction.search,
               style: TextStyle(color: context.colors.text, fontSize: 14),
               decoration: InputDecoration(
@@ -266,7 +119,7 @@ class _CardsPageState extends ConsumerState<CardsPage> {
                   color: context.colors.textFaint,
                   size: 18,
                 ),
-                suffixIcon: _query.isEmpty
+                suffixIcon: query.isEmpty
                     ? null
                     : IconButton(
                         icon: Icon(
@@ -276,10 +129,9 @@ class _CardsPageState extends ConsumerState<CardsPage> {
                         ),
                         onPressed: () {
                           _searchController.clear();
-                          setState(() {
-                            _query = '';
-                            _resetPaging();
-                          });
+                          ref
+                              .read(cardsViewModelProvider.notifier)
+                              .search('');
                         },
                       ),
                 filled: true,
@@ -302,13 +154,14 @@ class _CardsPageState extends ConsumerState<CardsPage> {
             cardsAsync.when(
               loading: () => const SkeletonCardGrid(itemCount: 4),
               error: (error, _) => ErrorStateCard(
-                error: error,
-                onRetry: () => ref.invalidate(cardsProvider),
+                message: errorMessage(error),
+                onRetry: () =>
+                    ref.read(cardsViewModelProvider.notifier).retry(),
               ),
-              data: (cards) {
-                final filtered = _apply(cards);
-                _filteredCount = filtered.length;
-                final visible = filtered.take(_visibleCount).toList();
+              data: (viewState) {
+                final filtered = viewState.filtered;
+                final visible = viewState.visible;
+                final filters = viewState.filters;
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -320,14 +173,15 @@ class _CardsPageState extends ConsumerState<CardsPage> {
                           IconButton(
                             icon: Icon(
                               Icons.tune,
-                              color: _filters.activeCount > 0
+                              color: filters.activeCount > 0
                                   ? context.colors.accent
                                   : context.colors.textMuted,
                               size: 18,
                             ),
-                            onPressed: () => _openFilters(cards),
+                            onPressed: () =>
+                                _openFilters(filters, viewState.all),
                           ),
-                          if (_filters.activeCount > 0)
+                          if (filters.activeCount > 0)
                             Positioned(
                               top: 6,
                               right: 6,
@@ -338,7 +192,7 @@ class _CardsPageState extends ConsumerState<CardsPage> {
                                   shape: BoxShape.circle,
                                 ),
                                 child: Text(
-                                  '${_filters.activeCount}',
+                                  '${filters.activeCount}',
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 8,
@@ -350,15 +204,14 @@ class _CardsPageState extends ConsumerState<CardsPage> {
                         ],
                       ),
                     ),
-                    if (_filters.activeCount > 0) ...[
+                    if (filters.activeCount > 0) ...[
                       const SizedBox(height: 4),
                       Align(
                         alignment: Alignment.centerLeft,
                         child: TextButton.icon(
-                          onPressed: () => setState(() {
-                            _filters = CardFilters(sort: _filters.sort);
-                            _resetPaging();
-                          }),
+                          onPressed: () => ref
+                              .read(cardsViewModelProvider.notifier)
+                              .clearFilters(),
                           icon: const Icon(Icons.clear_all, size: 14),
                           label: const Text('Reset filter'),
                           style: TextButton.styleFrom(
@@ -379,7 +232,7 @@ class _CardsPageState extends ConsumerState<CardsPage> {
                       )
                     else ...[
                       _buildGrid(visible),
-                      if (visible.length < filtered.length) ...[
+                      if (viewState.hasMore) ...[
                         const SizedBox(height: 16),
                         const SkeletonCardGrid(itemCount: 2),
                       ],

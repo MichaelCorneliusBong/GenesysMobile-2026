@@ -1,22 +1,24 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import '../data/auth_repository.dart';
-import '../pages/shell_page.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../models/user_model.dart';
+import '../viewmodels/auth_view_model.dart';
+import '../viewmodels/shell_view_model.dart';
+import '../viewmodels/theme_view_model.dart';
 import '../widgets/custom_input_field.dart';
 import '../widgets/header_section.dart';
 import '../widgets/section_title.dart';
 import '../theme/app_theme.dart';
 
-class ProfilePage extends StatefulWidget {
+class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
 
   @override
-  State<ProfilePage> createState() => _ProfilePageState();
+  ConsumerState<ProfilePage> createState() => _ProfilePageState();
 }
 
-class _ProfilePageState extends State<ProfilePage> {
-  final AuthRepository _authRepo = AuthRepository();
+class _ProfilePageState extends ConsumerState<ProfilePage> {
 
   late TextEditingController _nameController;
   late TextEditingController _emailController;
@@ -26,24 +28,20 @@ class _ProfilePageState extends State<ProfilePage> {
 
   late String _lastUserName;
   late String _lastUserEmail;
-  bool _isSaving = false;
-  bool _isLoggingOut = false;
 
   @override
   void initState() {
     super.initState();
-    final user = _authRepo.currentUser;
+    final user = ref.read(authViewModelProvider).user;
     _lastUserName = user?.name ?? '';
     _lastUserEmail = user?.email ?? '';
     _nameController = TextEditingController(text: _lastUserName);
     _emailController = TextEditingController(text: _lastUserEmail);
-    _authRepo.addListener(_onAuthChanged);
-    unawaited(_authRepo.refreshProfile());
+    unawaited(ref.read(authViewModelProvider.notifier).refreshProfile());
   }
 
   @override
   void dispose() {
-    _authRepo.removeListener(_onAuthChanged);
     _nameController.dispose();
     _emailController.dispose();
     _newPasswordController.dispose();
@@ -51,9 +49,7 @@ class _ProfilePageState extends State<ProfilePage> {
     super.dispose();
   }
 
-  void _onAuthChanged() {
-    if (!mounted) return;
-    final user = _authRepo.currentUser;
+  void _syncControllers(UserModel? user) {
     final name = user?.name ?? '';
     final email = user?.email ?? '';
     if (_nameController.text == _lastUserName) {
@@ -64,11 +60,11 @@ class _ProfilePageState extends State<ProfilePage> {
     }
     _lastUserName = name;
     _lastUserEmail = email;
-    setState(() {});
   }
 
   Future<void> _saveChanges() async {
-    if (_isSaving || _isLoggingOut) return;
+    final auth = ref.read(authViewModelProvider);
+    if (auth.isSavingProfile || auth.isLoggingOut) return;
 
     final name = _nameController.text.trim();
     if (name.isEmpty) {
@@ -86,30 +82,28 @@ class _ProfilePageState extends State<ProfilePage> {
       return;
     }
 
-    setState(() => _isSaving = true);
-    try {
-      await _authRepo.updateProfile(
-        name: name,
-        password: password.isEmpty ? null : password,
-        confirmPassword:
-            password.isEmpty ? null : _confirmPasswordController.text,
-      );
-      if (!mounted) return;
-      _newPasswordController.clear();
-      _confirmPasswordController.clear();
-      _showSnack('Account changes successfully saved!');
-    } on AuthException catch (error) {
-      if (!mounted) return;
-      _showSnack(error.message);
-    } finally {
-      if (mounted) setState(() => _isSaving = false);
+    final error = await ref
+        .read(authViewModelProvider.notifier)
+        .updateProfile(
+          name: name,
+          password: password.isEmpty ? null : password,
+          confirmPassword:
+              password.isEmpty ? null : _confirmPasswordController.text,
+        );
+    if (!mounted) return;
+    if (error != null) {
+      _showSnack(error);
+      return;
     }
+    _newPasswordController.clear();
+    _confirmPasswordController.clear();
+    _showSnack('Account changes successfully saved!');
   }
 
   Future<void> _handleLogout() async {
-    if (_isSaving || _isLoggingOut) return;
-    setState(() => _isLoggingOut = true);
-    await _authRepo.logout();
+    final auth = ref.read(authViewModelProvider);
+    if (auth.isSavingProfile || auth.isLoggingOut) return;
+    await ref.read(authViewModelProvider.notifier).logout();
     if (!mounted) return;
     _showSnack('Successfully Logged Out.');
     Navigator.of(context).popUntil((route) => route.isFirst);
@@ -127,7 +121,18 @@ class _ProfilePageState extends State<ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
-    final user = _authRepo.currentUser;
+    ref.listen(authViewModelProvider, (_, next) {
+      _syncControllers(next.user);
+    });
+    final user = ref.watch(
+      authViewModelProvider.select((viewModel) => viewModel.user),
+    );
+    final isSaving = ref.watch(
+      authViewModelProvider.select((viewModel) => viewModel.isSavingProfile),
+    );
+    final isLoggingOut = ref.watch(
+      authViewModelProvider.select((viewModel) => viewModel.isLoggingOut),
+    );
 
     return Scaffold(
       backgroundColor: context.colors.background,
@@ -286,7 +291,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     onTap: () {
                       Navigator.of(context)
                           .popUntil((route) => route.isFirst);
-                      ShellPage.activeTabNotifier.value = 5;
+                      ref.read(shellViewModelProvider.notifier).select(5);
                     },
                   ),
                   Divider(
@@ -299,29 +304,33 @@ class _ProfilePageState extends State<ProfilePage> {
                     onTap: () {
                       Navigator.of(context)
                           .popUntil((route) => route.isFirst);
-                      ShellPage.activeTabNotifier.value = 6;
+                      ref.read(shellViewModelProvider.notifier).select(6);
                     },
                   ),
                   Divider(
                     height: 1,
                     color: context.colors.border,
                   ),
-                  ListenableBuilder(
-                    listenable: themeController,
-                    builder: (context, _) {
+                  Builder(
+                    builder: (context) {
+                      final isDark = ref.watch(
+                        themeViewModelProvider.select(
+                          (viewModel) => viewModel.isDark,
+                        ),
+                      );
+                      final themeViewModel =
+                          ref.read(themeViewModelProvider.notifier);
                       return _buildActionTile(
-                        icon: themeController.isDark
+                        icon: isDark
                             ? Icons.dark_mode_outlined
                             : Icons.light_mode_outlined,
-                        label: themeController.isDark
-                            ? 'Dark Mode'
-                            : 'Light Mode',
+                        label: isDark ? 'Dark Mode' : 'Light Mode',
                         trailing: Switch(
-                          value: themeController.isDark,
+                          value: isDark,
                           activeThumbColor: context.colors.accent,
-                          onChanged: (_) => themeController.toggle(),
+                          onChanged: (_) => themeViewModel.toggle(),
                         ),
-                        onTap: themeController.toggle,
+                        onTap: themeViewModel.toggle,
                       );
                     },
                   ),
@@ -367,7 +376,7 @@ class _ProfilePageState extends State<ProfilePage> {
               width: double.infinity,
               height: 48,
               child: ElevatedButton(
-                onPressed: (_isSaving || _isLoggingOut) ? null : _saveChanges,
+                onPressed: (isSaving || isLoggingOut) ? null : _saveChanges,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: context.colors.accent,
                   foregroundColor: Colors.white,
@@ -377,7 +386,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     borderRadius: BorderRadius.circular(6),
                   ),
                 ),
-                child: _isSaving
+                child: isSaving
                     ? SizedBox(
                         width: 18,
                         height: 18,
@@ -409,7 +418,7 @@ class _ProfilePageState extends State<ProfilePage> {
               height: 48,
               child: OutlinedButton(
                 onPressed:
-                    (_isSaving || _isLoggingOut) ? null : _handleLogout,
+                    (isSaving || isLoggingOut) ? null : _handleLogout,
                 style: OutlinedButton.styleFrom(
                   backgroundColor: context.colors.surfaceAlt,
                   foregroundColor: context.colors.accent,
@@ -418,7 +427,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     borderRadius: BorderRadius.circular(6),
                   ),
                 ),
-                child: _isLoggingOut
+                child: isLoggingOut
                     ? SizedBox(
                         width: 18,
                         height: 18,

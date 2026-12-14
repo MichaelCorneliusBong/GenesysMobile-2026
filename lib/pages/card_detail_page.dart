@@ -9,6 +9,7 @@ import '../widgets/list_tiles.dart';
 import '../widgets/network_art.dart';
 import 'deck_detail_page.dart';
 import '../theme/app_theme.dart';
+import '../viewmodels/error_message.dart';
 
 class CardDetailPage extends ConsumerWidget {
   final int cardId;
@@ -44,7 +45,7 @@ class CardDetailPage extends ConsumerWidget {
         error: (error, _) => Padding(
           padding: const EdgeInsets.all(16),
           child: ErrorStateCard(
-            error: error,
+            message: errorMessage(error),
             onRetry: () => ref.invalidate(cardDetailProvider(cardId)),
           ),
         ),
@@ -161,7 +162,7 @@ class _CardDetailBody extends ConsumerWidget {
         synergy.when(
           loading: () => const LoadingBlock(height: 120),
           error: (error, _) => ErrorStateCard(
-            error: error,
+            message: errorMessage(error),
             onRetry: () => ref.invalidate(cardSynergyProvider(card.id)),
           ),
           data: (items) {

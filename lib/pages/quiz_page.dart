@@ -2,128 +2,59 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../data/auth_repository.dart';
-import '../data/quiz_repository.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../models/quiz.dart';
 import '../widgets/header_section.dart';
 import '../theme/app_theme.dart';
+import '../viewmodels/auth_view_model.dart';
+import '../viewmodels/quiz_view_model.dart';
 
-class QuizPage extends StatefulWidget {
+class QuizPage extends ConsumerStatefulWidget {
   const QuizPage({super.key});
 
   @override
-  State<QuizPage> createState() => _QuizPageState();
+  ConsumerState<QuizPage> createState() => _QuizPageState();
 }
 
-class _QuizPageState extends State<QuizPage> {
-  final AuthRepository _authRepo = AuthRepository();
-  late final QuizRepository _quizRepo = QuizRepository(_authRepo.session);
-
-  List<QuizQuestion> _questions = const [];
-  final Map<String, String> _answers = {};
-  QuizResult? _result;
-  String? _resultNote;
-  String? _error;
-  bool _loading = false;
-  bool _submitting = false;
-  bool _showMissing = false;
-
+class _QuizPageState extends ConsumerState<QuizPage> {
   Future<void> _startQuiz() async {
-    if (_loading || _submitting) return;
+    final viewModel = ref.read(quizViewModelProvider.notifier);
+    var started = await viewModel.startQuiz();
+    if (!mounted || started) return;
 
-    if (!_authRepo.isLoggedIn) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please log in to take the quiz.'),
-          duration: Duration(seconds: 2),
-        ),
-      );
-      await Navigator.pushNamed(context, '/login');
-      if (!mounted || !_authRepo.isLoggedIn) return;
-    }
-
-    setState(() {
-      _loading = true;
-      _error = null;
-      _result = null;
-      _resultNote = null;
-      _answers.clear();
-      _showMissing = false;
-    });
-
-    try {
-      final questions = await _quizRepo.loadQuiz();
-      if (!mounted) return;
-      setState(() {
-        _questions = questions;
-        _loading = false;
-      });
-    } on QuizException catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _error = error.message;
-        _loading = false;
-      });
-    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Please log in to take the quiz.'),
+        duration: Duration(seconds: 2),
+      ),
+    );
+    await Navigator.pushNamed(context, '/login');
+    if (!mounted) return;
+    if (!ref.read(authViewModelProvider).isLoggedIn) return;
+    await viewModel.startQuiz();
   }
 
   Future<void> _submit() async {
-    if (_submitting) return;
+    final missing = await ref.read(quizViewModelProvider.notifier).submit();
+    if (!mounted || missing.isEmpty) return;
 
-    final missing = _questions
-        .where((question) => _answers[question.field] == null)
-        .toList();
-    if (missing.isNotEmpty) {
-      setState(() => _showMissing = true);
-      final numbers = missing.map((question) => question.number).join(', ');
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Please answer question number $numbers first.'),
-          duration: const Duration(seconds: 2),
-        ),
-      );
-      return;
-    }
-
-    setState(() => _submitting = true);
-    try {
-      final result = await _quizRepo.submitQuiz(Map.of(_answers));
-      if (!mounted) return;
-      setState(() {
-        _result = result;
-        _resultNote = null;
-        _questions = const [];
-        _submitting = false;
-      });
-      unawaited(_authRepo.refreshProfile());
-    } on QuizException catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _submitting = false;
-        _result = const QuizResult(
-          headline: 'Quiz Finished',
-          score: -1,
-          total: 0,
-        );
-        _resultNote = error.message;
-        _questions = const [];
-      });
-    }
+    final numbers = missing.map((question) => question.number).join(', ');
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Please answer question number $numbers first.'),
+        duration: const Duration(seconds: 2),
+      ),
+    );
   }
 
   void _reset() {
-    setState(() {
-      _questions = const [];
-      _answers.clear();
-      _result = null;
-      _resultNote = null;
-      _error = null;
-      _showMissing = false;
-    });
+    ref.read(quizViewModelProvider.notifier).reset();
   }
 
   @override
   Widget build(BuildContext context) {
+    final quiz = ref.watch(quizViewModelProvider);
     return Scaffold(
       backgroundColor: context.colors.background,
       body: SafeArea(
@@ -133,7 +64,7 @@ class _QuizPageState extends State<QuizPage> {
           children: [
             const HeaderSection(),
             const SizedBox(height: 20),
-            if (_loading)
+            if (quiz.loading)
               Padding(
                 padding: EdgeInsets.only(top: 60),
                 child: Center(
@@ -160,12 +91,12 @@ class _QuizPageState extends State<QuizPage> {
                   ),
                 ),
               )
-            else if (_error != null)
-              _buildError()
-            else if (_result != null)
-              _buildResult(_result!)
-            else if (_questions.isNotEmpty)
-              ..._buildQuestions()
+            else if (quiz.error != null)
+              _buildError(quiz.error!)
+            else if (quiz.result != null)
+              _buildResult(quiz.result!, quiz.resultNote)
+            else if (quiz.questions.isNotEmpty)
+              ..._buildQuestions(quiz)
             else
               ..._buildIntro(),
           ],
@@ -265,8 +196,8 @@ class _QuizPageState extends State<QuizPage> {
     ];
   }
 
-  List<Widget> _buildQuestions() {
-    final answered = _answers.length;
+  List<Widget> _buildQuestions(QuizViewState quiz) {
+    final answered = quiz.answeredCount;
     return [
       _buildBadge(),
       const SizedBox(height: 12),
@@ -282,7 +213,7 @@ class _QuizPageState extends State<QuizPage> {
             ),
           ),
           Text(
-            '$answered/${_questions.length}',
+            '$answered/${quiz.questions.length}',
             style: TextStyle(
               color: context.colors.accent,
               fontSize: 13,
@@ -301,13 +232,15 @@ class _QuizPageState extends State<QuizPage> {
         ),
       ),
       const SizedBox(height: 18),
-      ..._questions.map(_buildQuestionCard),
+      ...quiz.questions.map(
+        (question) => _buildQuestionCard(question, quiz),
+      ),
       const SizedBox(height: 8),
       SizedBox(
         width: double.infinity,
         height: 48,
         child: ElevatedButton(
-          onPressed: _submitting ? null : _submit,
+          onPressed: quiz.submitting ? null : _submit,
           style: ElevatedButton.styleFrom(
             backgroundColor: context.colors.accent,
             foregroundColor: Colors.white,
@@ -317,7 +250,7 @@ class _QuizPageState extends State<QuizPage> {
               borderRadius: BorderRadius.circular(6),
             ),
           ),
-          child: _submitting
+          child: quiz.submitting
               ? SizedBox(
                   width: 18,
                   height: 18,
@@ -340,9 +273,9 @@ class _QuizPageState extends State<QuizPage> {
     ];
   }
 
-  Widget _buildQuestionCard(QuizQuestion question) {
-    final selected = _answers[question.field];
-    final missing = _showMissing && selected == null;
+  Widget _buildQuestionCard(QuizQuestion question, QuizViewState quiz) {
+    final selected = quiz.answers[question.field];
+    final missing = quiz.showMissing && selected == null;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -409,11 +342,9 @@ class _QuizPageState extends State<QuizPage> {
               padding: const EdgeInsets.only(bottom: 8),
               child: InkWell(
                 borderRadius: BorderRadius.circular(6),
-                onTap: () {
-                  setState(() {
-                    _answers[question.field] = option.value;
-                  });
-                },
+                onTap: () => ref
+                    .read(quizViewModelProvider.notifier)
+                    .answer(question.field, option.value),
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(
@@ -471,7 +402,7 @@ class _QuizPageState extends State<QuizPage> {
     );
   }
 
-  Widget _buildResult(QuizResult result) {
+  Widget _buildResult(QuizResult result, String? resultNote) {
     final hasScore = result.score >= 0 && result.total > 0;
     final perfect = hasScore && result.score == result.total;
     final accent = context.colors.accent;
@@ -586,10 +517,10 @@ class _QuizPageState extends State<QuizPage> {
                 height: 1.45,
               ),
             ),
-          if (_resultNote != null) ...[
+          if (resultNote != null) ...[
             const SizedBox(height: 14),
             Text(
-              _resultNote!,
+              resultNote,
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: context.colors.textFaint,
@@ -671,7 +602,7 @@ class _QuizPageState extends State<QuizPage> {
     Navigator.pushNamed(context, '/profile');
   }
 
-  Widget _buildError() {
+  Widget _buildError(String error) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -703,7 +634,7 @@ class _QuizPageState extends State<QuizPage> {
           ),
           const SizedBox(height: 10),
           Text(
-            _error ?? 'An error occurred.',
+            error,
             style: TextStyle(
               color: context.colors.textMuted,
               fontSize: 12,
@@ -714,12 +645,8 @@ class _QuizPageState extends State<QuizPage> {
           SizedBox(
             height: 40,
             child: OutlinedButton.icon(
-              onPressed: () {
-                setState(() {
-                  _error = null;
-                  _result = null;
-                });
-              },
+              onPressed: () =>
+                  ref.read(quizViewModelProvider.notifier).dismissError(),
               icon: const Icon(Icons.refresh, size: 16),
               label: const Text('Back'),
               style: OutlinedButton.styleFrom(
