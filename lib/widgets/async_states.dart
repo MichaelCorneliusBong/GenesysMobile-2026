@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../api/graphql_client.dart';
 import 'empty_state_card.dart';
+import 'skeleton.dart';
 import '../theme/app_theme.dart';
 
 class ErrorStateCard extends StatelessWidget {
@@ -76,6 +77,8 @@ class ErrorStateCard extends StatelessWidget {
   }
 }
 
+/// Skeleton loading. Menggantikan spinner dengan balok abu-abu berkilau
+/// yang bentuknya mirip konten asli.
 class LoadingBlock extends StatelessWidget {
   final double height;
   final String? label;
@@ -84,32 +87,29 @@ class LoadingBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: height,
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SizedBox(
-              width: 22,
-              height: 22,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: context.colors.accent,
-              ),
-            ),
-            if (label != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                label!,
-                style: TextStyle(
-                  color: context.colors.textMuted,
-                  fontSize: 11,
-                  letterSpacing: 0.4,
-                ),
+    return SkeletonShimmer(
+      child: SizedBox(
+        height: height,
+        width: double.infinity,
+        child: SingleChildScrollView(
+          physics: const NeverScrollableScrollPhysics(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SkeletonBox(width: 96, height: 18, radius: 4),
+              const SizedBox(height: 16),
+              const SkeletonBox(height: 16),
+              const SizedBox(height: 10),
+              const SkeletonBox(height: 16),
+              const SizedBox(height: 10),
+              const SkeletonBox(height: 16),
+              const SizedBox(height: 10),
+              FractionallySizedBox(
+                widthFactor: 0.55,
+                child: const SkeletonBox(height: 16),
               ),
             ],
-          ],
+          ),
         ),
       ),
     );

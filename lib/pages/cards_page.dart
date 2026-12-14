@@ -8,6 +8,7 @@ import '../widgets/async_states.dart';
 import '../widgets/card_grid_item.dart';
 import '../widgets/header_section.dart';
 import '../widgets/section_badge.dart';
+import '../widgets/skeleton.dart';
 import 'card_detail_page.dart';
 import '../theme/app_theme.dart';
 
@@ -299,7 +300,7 @@ class _CardsPageState extends ConsumerState<CardsPage> {
             ),
             const SizedBox(height: 16),
             cardsAsync.when(
-              loading: () => const LoadingBlock(label: 'LOADING CARDS...'),
+              loading: () => const SkeletonCardGrid(itemCount: 4),
               error: (error, _) => ErrorStateCard(
                 error: error,
                 onRetry: () => ref.invalidate(cardsProvider),
@@ -380,7 +381,7 @@ class _CardsPageState extends ConsumerState<CardsPage> {
                       _buildGrid(visible),
                       if (visible.length < filtered.length) ...[
                         const SizedBox(height: 16),
-                        const LoadingBlock(label: 'LOADING MORE CARDS...'),
+                        const SkeletonCardGrid(itemCount: 2),
                       ],
                     ],
                   ],

@@ -5,6 +5,7 @@ import '../models/archetype.dart';
 import '../providers/catalog_providers.dart';
 import '../widgets/archetype_card.dart';
 import '../widgets/async_states.dart';
+import '../widgets/skeleton.dart';
 import '../widgets/header_section.dart';
 import '../widgets/section_badge.dart';
 import 'archetype_detail_page.dart';
@@ -110,10 +111,7 @@ class _DecksPageState extends ConsumerState<DecksPage> {
               ),
               const SizedBox(height: 20),
               archetypesAsync.when(
-                loading: () => const LoadingBlock(
-                  height: 240,
-                  label: 'LOADING ARCHETYPES...',
-                ),
+                loading: () => const SkeletonTileList(itemCount: 3),
                 error: (error, _) => ErrorStateCard(
                   error: error,
                   onRetry: () => ref.invalidate(archetypesProvider),

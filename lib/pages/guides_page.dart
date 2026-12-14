@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/catalog_providers.dart';
 import '../widgets/async_states.dart';
+import '../widgets/skeleton.dart';
 import '../widgets/header_section.dart';
 import '../widgets/list_tiles.dart';
 import '../widgets/section_badge.dart';
@@ -55,10 +56,7 @@ class GuidesPage extends ConsumerWidget {
               ),
               const SizedBox(height: 28),
               guidesAsync.when(
-                loading: () => const LoadingBlock(
-                  height: 220,
-                  label: 'LOADING GUIDES...',
-                ),
+                loading: () => const SkeletonTileList(itemCount: 3),
                 error: (error, _) => ErrorStateCard(
                   error: error,
                   onRetry: () => ref.invalidate(guidesProvider),
