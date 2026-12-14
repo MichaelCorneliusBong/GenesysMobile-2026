@@ -12,7 +12,6 @@ import '../widgets/hero_banner.dart';
 import '../widgets/list_tiles.dart';
 import '../widgets/section_title.dart';
 import 'article_detail_page.dart';
-import 'articles_page.dart';
 import 'deck_detail_page.dart';
 import 'guide_detail_page.dart';
 import 'shell_page.dart';
@@ -142,12 +141,7 @@ class HomePage extends ConsumerWidget {
                     _sectionHeader(
                       context,
                       'LATEST ARTICLES',
-                      onViewAll: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const ArticlesPage(),
-                        ),
-                      ),
+                      onViewAll: () => onNavigateTab?.call(7),
                     ),
                     if (data.latestArticles.isEmpty)
                       const EmptyListState(

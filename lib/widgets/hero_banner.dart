@@ -38,13 +38,17 @@ class HeroBanner extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              Text(
-                'YU-GI-OH! GENESYS DATABASE',
-                style: TextStyle(
-                  color: context.colors.accent,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.5,
+              Flexible(
+                child: Text(
+                  'YU-GI-OH! GENESYS DATABASE',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: context.colors.accent,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.5,
+                  ),
                 ),
               ),
             ],

@@ -135,8 +135,11 @@ class _CardsPageState extends ConsumerState<CardsPage> {
     final query = _query.trim().toLowerCase();
     final filtered = cards.where((card) {
       if (query.isNotEmpty) {
-        final haystack = '${card.name} ${card.type} ${card.race ?? ''}'
-            .toLowerCase();
+        final haystack =
+            '${card.name} ${card.type} ${card.race ?? ''} '
+                    '${card.attributeName ?? card.attribute ?? ''} '
+                    '${card.description ?? ''}'
+                .toLowerCase();
         if (!haystack.contains(query)) return false;
       }
       if (_filters.type != null && card.type != _filters.type) return false;

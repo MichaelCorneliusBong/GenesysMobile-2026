@@ -61,14 +61,19 @@ class CardModel {
   }
 
   String? get imageLink {
-    final remote = ApiConfig.resolveImage(imageUrl);
-    if (remote != null) return remote;
-
+    // Use the site's /storage image first. Fall back to the remote
+    // YGOPRODECK URL only when the site has no local image.
     final local = localImage;
-    if (local == null || local.isEmpty) return null;
-    final isAbsolute =
-        local.startsWith('http://') || local.startsWith('https://');
-    return ApiConfig.resolveImage(isAbsolute ? local : '/storage/$local');
+    if (local != null && local.trim().isNotEmpty) {
+      final value = local.trim();
+      final isAbsolute =
+          value.startsWith('http://') || value.startsWith('https://');
+      final resolved =
+          ApiConfig.resolveImage(isAbsolute ? value : '/storage/$value');
+      if (resolved != null) return resolved;
+    }
+
+    return ApiConfig.resolveImage(imageUrl);
   }
 
   bool get hasAtkDef => atk != null || defense != null;

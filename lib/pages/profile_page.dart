@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import '../data/auth_repository.dart';
+import '../pages/shell_page.dart';
 import '../widgets/custom_input_field.dart';
 import '../widgets/header_section.dart';
 import '../widgets/section_title.dart';
@@ -269,6 +270,65 @@ class _ProfilePageState extends State<ProfilePage> {
               ],
             ),
             const SizedBox(height: 28),
+            const SectionTitle(title: 'QUICK ACTIONS'),
+            const SizedBox(height: 12),
+            Container(
+              decoration: BoxDecoration(
+                color: context.colors.surface,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: context.colors.border),
+              ),
+              child: Column(
+                children: [
+                  _buildActionTile(
+                    icon: Icons.bookmark_outline,
+                    label: 'My Bookmarks',
+                    onTap: () {
+                      Navigator.of(context)
+                          .popUntil((route) => route.isFirst);
+                      ShellPage.activeTabNotifier.value = 5;
+                    },
+                  ),
+                  Divider(
+                    height: 1,
+                    color: context.colors.border,
+                  ),
+                  _buildActionTile(
+                    icon: Icons.quiz_outlined,
+                    label: 'Quiz Mode',
+                    onTap: () {
+                      Navigator.of(context)
+                          .popUntil((route) => route.isFirst);
+                      ShellPage.activeTabNotifier.value = 6;
+                    },
+                  ),
+                  Divider(
+                    height: 1,
+                    color: context.colors.border,
+                  ),
+                  ListenableBuilder(
+                    listenable: themeController,
+                    builder: (context, _) {
+                      return _buildActionTile(
+                        icon: themeController.isDark
+                            ? Icons.dark_mode_outlined
+                            : Icons.light_mode_outlined,
+                        label: themeController.isDark
+                            ? 'Dark Mode'
+                            : 'Light Mode',
+                        trailing: Switch(
+                          value: themeController.isDark,
+                          activeThumbColor: context.colors.accent,
+                          onChanged: (_) => themeController.toggle(),
+                        ),
+                        onTap: themeController.toggle,
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 28),
             const SectionTitle(title: 'ACCOUNT SETTINGS'),
             const SizedBox(height: 16),
             CustomInputField(
@@ -387,6 +447,43 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
             ),
             const SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActionTile({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+    Widget? trailing,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(
+          children: [
+            Icon(icon, color: context.colors.textSoft, size: 20),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: context.colors.text,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            trailing ??
+                Icon(
+                  Icons.chevron_right,
+                  color: context.colors.textFaint,
+                  size: 20,
+                ),
           ],
         ),
       ),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/catalog_providers.dart';
 import '../widgets/async_states.dart';
+import '../widgets/header_section.dart';
 import '../widgets/list_tiles.dart';
 import '../widgets/section_badge.dart';
 import 'article_detail_page.dart';
@@ -17,91 +18,82 @@ class ArticlesPage extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: context.colors.background,
-      appBar: AppBar(
-        backgroundColor: context.colors.background,
-        elevation: 0,
-        foregroundColor: context.colors.text,
-        title: const Text(
-          'ARTICLES',
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w800,
-            letterSpacing: 1,
-          ),
-        ),
-      ),
-      body: RefreshIndicator(
-        color: context.colors.accent,
-        backgroundColor: context.colors.surface,
-        onRefresh: () async {
-          ref.invalidate(articlesProvider);
-          await ref.read(articlesProvider.future);
-        },
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
-          physics: const AlwaysScrollableScrollPhysics(
-            parent: BouncingScrollPhysics(),
-          ),
-          children: [
-            const SectionBadge(label: 'COMMUNITY ARTICLES'),
-            const SizedBox(height: 12),
-            Text(
-              'Latest Articles',
-              style: TextStyle(
-                color: context.colors.text,
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-              ),
+      body: SafeArea(
+        child: RefreshIndicator(
+          color: context.colors.accent,
+          backgroundColor: context.colors.surface,
+          onRefresh: () async {
+            ref.invalidate(articlesProvider);
+            await ref.read(articlesProvider.future);
+          },
+          child: ListView(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics(),
             ),
-            const SizedBox(height: 8),
-            Text(
-              'News, analysis, and community write-ups about the Genesys Format.',
-              style: TextStyle(
-                color: context.colors.textMuted,
-                fontSize: 13,
-                height: 1.4,
+            children: [
+              const HeaderSection(),
+              const SizedBox(height: 20),
+              const SectionBadge(label: 'COMMUNITY ARTICLES'),
+              const SizedBox(height: 12),
+              Text(
+                'Articles',
+                style: TextStyle(
+                  color: context.colors.text,
+                  fontSize: 26,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
-            const SizedBox(height: 22),
-            articlesAsync.when(
-              loading: () => const LoadingBlock(
-                height: 220,
-                label: 'LOADING ARTICLES...',
+              const SizedBox(height: 8),
+              Text(
+                'News, analysis, and community write-ups about the Genesys Format.',
+                style: TextStyle(
+                  color: context.colors.textMuted,
+                  fontSize: 13,
+                  height: 1.4,
+                ),
               ),
-              error: (error, _) => ErrorStateCard(
-                error: error,
-                onRetry: () => ref.invalidate(articlesProvider),
-              ),
-              data: (articles) {
-                if (articles.isEmpty) {
-                  return const EmptyListState(
-                    icon: Icons.article_outlined,
-                    title: 'NO ARTICLES YET',
-                    description:
-                        'Published articles will appear here.',
-                  );
-                }
-                return Column(
-                  children: articles
-                      .map(
-                        (article) => ArticleListTile(
-                          article: article,
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => ArticleDetailPage(
-                                slug: article.slug,
-                                initialArticle: article,
+              const SizedBox(height: 28),
+              articlesAsync.when(
+                loading: () => const LoadingBlock(
+                  height: 220,
+                  label: 'LOADING ARTICLES...',
+                ),
+                error: (error, _) => ErrorStateCard(
+                  error: error,
+                  onRetry: () => ref.invalidate(articlesProvider),
+                ),
+                data: (articles) {
+                  if (articles.isEmpty) {
+                    return const EmptyListState(
+                      icon: Icons.article_outlined,
+                      title: 'NO ARTICLES YET',
+                      description: 'Published articles will appear here.',
+                    );
+                  }
+                  return Column(
+                    children: articles
+                        .map(
+                          (article) => ArticleListTile(
+                            article: article,
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => ArticleDetailPage(
+                                  slug: article.slug,
+                                  initialArticle: article,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      )
-                      .toList(),
-                );
-              },
-            ),
-          ],
+                        )
+                        .toList(),
+                  );
+                },
+              ),
+              const SizedBox(height: 20),
+            ],
+          ),
         ),
       ),
     );

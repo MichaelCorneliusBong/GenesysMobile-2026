@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/nav_item.dart';
+import 'articles_page.dart';
 import 'bookmarks_page.dart';
 import 'cards_page.dart';
 import 'decks_page.dart';
@@ -19,7 +20,7 @@ class ShellPage extends StatefulWidget {
 }
 
 class _ShellPageState extends State<ShellPage> {
-  int _currentIndex = 0;
+  int _currentIndex = ShellPage.activeTabNotifier.value;
 
   final List<NavItem> _navItems = const [
     NavItem(
@@ -51,6 +52,12 @@ class _ShellPageState extends State<ShellPage> {
       label: 'GUIDES',
       activeIcon: Icons.menu_book,
       inactiveIcon: Icons.menu_book_outlined,
+    ),
+    NavItem(
+      index: 7,
+      label: 'ARTICLES',
+      activeIcon: Icons.article,
+      inactiveIcon: Icons.article_outlined,
     ),
   ];
 
@@ -91,6 +98,7 @@ class _ShellPageState extends State<ShellPage> {
       const GuidesPage(),
       const BookmarksPage(),
       const QuizPage(),
+      const ArticlesPage(),
     ];
 
     return Scaffold(
@@ -120,36 +128,46 @@ class _ShellPageState extends State<ShellPage> {
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: SafeArea(
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: _navItems.map((item) {
               final isSelected = _currentIndex == item.index;
               final color =
                   isSelected ? context.colors.accent : context.colors.textMuted;
 
-              return InkWell(
-                onTap: () => _onTabSelected(item.index),
-                splashColor: Colors.transparent,
-                highlightColor: Colors.transparent,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      isSelected ? item.activeIcon : item.inactiveIcon,
-                      color: color,
-                      size: 22,
+              return Expanded(
+                child: InkWell(
+                  onTap: () => _onTabSelected(item.index),
+                  splashColor: Colors.transparent,
+                  highlightColor: Colors.transparent,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          isSelected ? item.activeIcon : item.inactiveIcon,
+                          color: color,
+                          size: 22,
+                        ),
+                        const SizedBox(height: 4),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            item.label,
+                            maxLines: 1,
+                            softWrap: false,
+                            style: TextStyle(
+                              color: color,
+                              fontSize: 10,
+                              fontWeight: isSelected
+                                  ? FontWeight.bold
+                                  : FontWeight.w500,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      item.label,
-                      style: TextStyle(
-                        color: color,
-                        fontSize: 10,
-                        fontWeight:
-                            isSelected ? FontWeight.bold : FontWeight.w500,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               );
             }).toList(),
