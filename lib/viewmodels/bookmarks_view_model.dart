@@ -10,7 +10,6 @@ final bookmarkRepositoryProvider = Provider<BookmarkRepository>((ref) {
   return BookmarkRepository(ref.watch(authRepositoryProvider).session);
 });
 
-/// ViewModel for the bookmarked deck list.
 class BookmarksViewModel extends AsyncNotifier<List<BookmarkDeck>> {
   @override
   Future<List<BookmarkDeck>> build() async {
@@ -24,7 +23,6 @@ class BookmarksViewModel extends AsyncNotifier<List<BookmarkDeck>> {
     try {
       await future;
     } catch (_) {
-      // The error state is rendered by the View.
     }
   }
 
@@ -62,7 +60,6 @@ class DeckBookmarkState {
   }
 }
 
-/// ViewModel for the bookmark button on one deck detail page.
 class DeckBookmarkViewModel
     extends AutoDisposeFamilyAsyncNotifier<DeckBookmarkState, DeckBookmarkArgs> {
   @override

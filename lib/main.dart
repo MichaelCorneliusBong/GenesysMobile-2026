@@ -12,6 +12,8 @@ import 'theme/app_theme.dart';
 import 'viewmodels/auth_view_model.dart';
 import 'viewmodels/shell_view_model.dart';
 import 'viewmodels/theme_view_model.dart';
+import 'viewmodels/update_view_model.dart';
+import 'widgets/update_dialog.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,16 +29,51 @@ void main() {
   );
 }
 
-class GenesysMetaApp extends ConsumerWidget {
+class GenesysMetaApp extends ConsumerStatefulWidget {
   const GenesysMetaApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<GenesysMetaApp> createState() => _GenesysMetaAppState();
+}
+
+class _GenesysMetaAppState extends ConsumerState<GenesysMetaApp> {
+  final GlobalKey<NavigatorState> _navigatorKey = GlobalKey<NavigatorState>();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_checkForUpdates());
+    });
+  }
+
+  Future<void> _checkForUpdates() async {
+    if (!mounted) return;
+    final outcome =
+        await ref.read(updateViewModelProvider.notifier).check(silent: true);
+    if (!mounted || outcome != UpdateCheckOutcome.updateAvailable) return;
+    final info = ref.read(updateViewModelProvider).availableUpdate;
+    final navigatorContext = _navigatorKey.currentContext;
+    if (info == null ||
+        navigatorContext == null ||
+        !navigatorContext.mounted) {
+      return;
+    }
+    await showAppUpdateDialog(
+      navigatorContext,
+      info,
+      onLater: () => ref.read(updateViewModelProvider.notifier).dismissUpdate(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final themeMode = ref.watch(
       themeViewModelProvider.select((viewModel) => viewModel.mode),
     );
 
     return MaterialApp(
+      navigatorKey: _navigatorKey,
       title: 'GenesysMeta',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),

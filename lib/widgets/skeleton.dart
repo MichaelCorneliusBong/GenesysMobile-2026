@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
-/// Animasi kilau yang dipakai semua skeleton.
 class SkeletonShimmer extends StatefulWidget {
   final Widget child;
 
@@ -54,7 +53,6 @@ class _SkeletonShimmerState extends State<SkeletonShimmer>
   }
 }
 
-/// Satu balok abu-abu sebagai pengganti teks atau gambar.
 class SkeletonBox extends StatelessWidget {
   final double? width;
   final double height;
@@ -80,7 +78,6 @@ class SkeletonBox extends StatelessWidget {
   }
 }
 
-/// Skeleton berbentuk baris teks. Dipakai di dalam [SkeletonShimmer].
 class SkeletonLines extends StatelessWidget {
   final int lines;
   final double lineHeight;
@@ -115,7 +112,6 @@ class SkeletonLines extends StatelessWidget {
   }
 }
 
-/// Skeleton untuk daftar kartu dalam grid 2 kolom.
 class SkeletonCardGrid extends StatelessWidget {
   final int itemCount;
 
@@ -145,7 +141,6 @@ class SkeletonCardGrid extends StatelessWidget {
   }
 }
 
-/// Skeleton untuk daftar baris (deck, guide, article).
 class SkeletonTileList extends StatelessWidget {
   final int itemCount;
 

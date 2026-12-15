@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/card.dart';
 import '../providers/catalog_providers.dart';
 
-/// Filter and sort choices for the card database.
 class CardFilters {
   final String? type;
   final String? attribute;
@@ -73,7 +72,6 @@ class CardsViewState {
   bool get hasMore => visible.length < filtered.length;
 }
 
-/// ViewModel for the card database page: search, filter, sort and paging.
 class CardsViewModel extends AsyncNotifier<CardsViewState> {
   static const int pageSize = 50;
   static const List<String> _typeOrder = [

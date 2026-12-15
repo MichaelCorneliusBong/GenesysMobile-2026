@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/auth_repository.dart';
 import '../models/user_model.dart';
 
-/// Data layer access for authentication. Created once per provider scope.
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
   final repository = AuthRepository();
   ref.onDispose(repository.dispose);
@@ -17,10 +16,6 @@ enum LoginOutcome { success, otpRequired, failed }
 
 enum RegisterOutcome { success, otpRequired, failed }
 
-/// ViewModel for every authentication screen.
-///
-/// The View never calls [AuthRepository] directly. It reads this state and
-/// calls the methods below.
 class AuthViewModel extends ChangeNotifier {
   AuthViewModel(this._repository) {
     _repository.addListener(_sync);
@@ -163,7 +158,6 @@ class AuthViewModel extends ChangeNotifier {
     }
   }
 
-  /// Returns an error message, or null when the profile was saved.
   Future<String?> updateProfile({
     required String name,
     String? password,

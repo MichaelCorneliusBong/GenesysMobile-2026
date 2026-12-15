@@ -61,8 +61,6 @@ class CardModel {
   }
 
   String? get imageLink {
-    // Use the site's /storage image first. Fall back to the remote
-    // YGOPRODECK URL only when the site has no local image.
     final local = localImage;
     if (local != null && local.trim().isNotEmpty) {
       final value = local.trim();

@@ -6,7 +6,9 @@ import '../models/user_model.dart';
 import '../viewmodels/auth_view_model.dart';
 import '../viewmodels/shell_view_model.dart';
 import '../viewmodels/theme_view_model.dart';
+import '../viewmodels/update_view_model.dart';
 import '../widgets/custom_input_field.dart';
+import '../widgets/update_dialog.dart';
 import '../widgets/header_section.dart';
 import '../widgets/section_title.dart';
 import '../theme/app_theme.dart';
@@ -109,6 +111,34 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
+  Future<void> _checkForUpdates() async {
+    final viewModel = ref.read(updateViewModelProvider);
+    if (viewModel.isChecking) return;
+    final outcome =
+        await ref.read(updateViewModelProvider.notifier).check();
+    if (!mounted) return;
+    if (outcome == UpdateCheckOutcome.updateAvailable) {
+      final info = ref.read(updateViewModelProvider).availableUpdate;
+      if (info != null) {
+        await showAppUpdateDialog(
+          context,
+          info,
+          onLater: () =>
+              ref.read(updateViewModelProvider.notifier).dismissUpdate(),
+        );
+      }
+      return;
+    }
+    if (outcome == UpdateCheckOutcome.upToDate) {
+      _showSnack('You are using the latest version.');
+      return;
+    }
+    _showSnack(
+      ref.read(updateViewModelProvider).error ??
+          'Unable to check for updates.',
+    );
+  }
+
   void _showSnack(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -132,6 +162,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     );
     final isLoggingOut = ref.watch(
       authViewModelProvider.select((viewModel) => viewModel.isLoggingOut),
+    );
+    final isCheckingUpdate = ref.watch(
+      updateViewModelProvider.select((viewModel) => viewModel.isChecking),
     );
 
     return Scaffold(
@@ -333,6 +366,27 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                         onTap: themeViewModel.toggle,
                       );
                     },
+                  ),
+                  Divider(
+                    height: 1,
+                    color: context.colors.border,
+                  ),
+                  _buildActionTile(
+                    icon: Icons.system_update_outlined,
+                    label: isCheckingUpdate
+                        ? 'Checking for Updates...'
+                        : 'Check for Updates',
+                    trailing: isCheckingUpdate
+                        ? SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: context.colors.accent,
+                            ),
+                          )
+                        : null,
+                    onTap: _checkForUpdates,
                   ),
                 ],
               ),

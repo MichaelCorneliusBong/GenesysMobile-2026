@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// ViewModel for the bottom navigation state of the app shell.
 class ShellViewModel extends Notifier<int> {
   @override
   int build() => 0;

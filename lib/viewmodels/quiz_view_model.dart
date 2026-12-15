@@ -58,14 +58,12 @@ class QuizViewState {
   }
 }
 
-/// ViewModel for the quiz flow: start, answer, submit and reset.
 class QuizViewModel extends Notifier<QuizViewState> {
   @override
   QuizViewState build() => const QuizViewState();
 
   bool get isLoggedIn => ref.read(authViewModelProvider).isLoggedIn;
 
-  /// Returns false when the user must log in first.
   Future<bool> startQuiz() async {
     if (state.loading || state.submitting) return true;
     if (!isLoggedIn) return false;
@@ -93,7 +91,6 @@ class QuizViewModel extends Notifier<QuizViewState> {
     state = state.copyWith(answers: {...state.answers, field: value});
   }
 
-  /// Returns the unanswered questions. An empty list means submit succeeded.
   Future<List<QuizQuestion>> submit() async {
     if (state.submitting) return const [];
 

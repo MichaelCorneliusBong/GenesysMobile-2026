@@ -72,8 +72,6 @@ class ErrorStateCard extends StatelessWidget {
   }
 }
 
-/// Skeleton loading. Menggantikan spinner dengan balok abu-abu berkilau
-/// yang bentuknya mirip konten asli.
 class LoadingBlock extends StatelessWidget {
   final double height;
   final String? label;

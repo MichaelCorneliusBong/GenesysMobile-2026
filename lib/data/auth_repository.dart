@@ -388,7 +388,14 @@ class AuthRepository extends ChangeNotifier {
   }
 
   Future<void> _run(Future<void> Function() action) async {
-    if (_busy) return;
+    if (_busy) {
+      const error = AuthException(
+        'Another request is still running. Please wait.',
+      );
+      _lastError = error.message;
+      notifyListeners();
+      throw error;
+    }
     _busy = true;
     _lastError = null;
     notifyListeners();
