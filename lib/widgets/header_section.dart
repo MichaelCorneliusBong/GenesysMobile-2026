@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../theme/app_theme.dart';
-import '../viewmodels/auth_view_model.dart';
 import '../viewmodels/shell_view_model.dart';
 
 class HeaderSection extends ConsumerWidget {
@@ -13,9 +13,6 @@ class HeaderSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isLoggedIn = ref.watch(
-      authViewModelProvider.select((viewModel) => viewModel.isLoggedIn),
-    );
     final colors = context.colors;
 
     return Row(
@@ -71,14 +68,7 @@ class HeaderSection extends ConsumerWidget {
         ),
         const SizedBox(width: 8),
         InkWell(
-          onTap: onProfileTap ??
-              () {
-                if (isLoggedIn) {
-                  Navigator.pushNamed(context, '/profile');
-                } else {
-                  Navigator.pushNamed(context, '/login');
-                }
-              },
+          onTap: onProfileTap ?? () => Navigator.pushNamed(context, '/profile'),
           borderRadius: BorderRadius.circular(20),
           child: Container(
             width: 36,

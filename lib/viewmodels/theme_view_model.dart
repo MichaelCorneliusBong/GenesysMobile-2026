@@ -6,10 +6,9 @@ class ThemeViewModel extends ChangeNotifier {
   static const _storageKey = 'app_theme_mode';
   static const _storage = FlutterSecureStorage();
 
-  ThemeMode _mode = ThemeMode.dark;
+  ThemeMode _mode = ThemeMode.system;
 
   ThemeMode get mode => _mode;
-  bool get isDark => _mode != ThemeMode.light;
 
   Future<void> load() async {
     try {
@@ -18,21 +17,28 @@ class ThemeViewModel extends ChangeNotifier {
         _mode = ThemeMode.light;
       } else if (stored == 'dark') {
         _mode = ThemeMode.dark;
+      } else {
+        _mode = ThemeMode.system;
       }
     } catch (_) {
-      _mode = ThemeMode.dark;
+      _mode = ThemeMode.system;
     }
     notifyListeners();
   }
 
-  Future<void> toggle() async {
-    _mode = isDark ? ThemeMode.light : ThemeMode.dark;
+  Future<void> setMode(ThemeMode mode) async {
+    if (_mode == mode) return;
+    _mode = mode;
     notifyListeners();
 
     try {
       await _storage.write(
         key: _storageKey,
-        value: _mode == ThemeMode.light ? 'light' : 'dark',
+        value: mode == ThemeMode.light
+            ? 'light'
+            : mode == ThemeMode.dark
+            ? 'dark'
+            : 'system',
       );
     } catch (_) {}
   }

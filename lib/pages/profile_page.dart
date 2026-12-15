@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../models/user_model.dart';
 import '../viewmodels/auth_view_model.dart';
 import '../viewmodels/shell_view_model.dart';
@@ -21,7 +22,6 @@ class ProfilePage extends ConsumerStatefulWidget {
 }
 
 class _ProfilePageState extends ConsumerState<ProfilePage> {
-
   late TextEditingController _nameController;
   late TextEditingController _emailController;
   final TextEditingController _newPasswordController = TextEditingController();
@@ -89,8 +89,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
         .updateProfile(
           name: name,
           password: password.isEmpty ? null : password,
-          confirmPassword:
-              password.isEmpty ? null : _confirmPasswordController.text,
+          confirmPassword: password.isEmpty
+              ? null
+              : _confirmPasswordController.text,
         );
     if (!mounted) return;
     if (error != null) {
@@ -114,8 +115,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   Future<void> _checkForUpdates() async {
     final viewModel = ref.read(updateViewModelProvider);
     if (viewModel.isChecking) return;
-    final outcome =
-        await ref.read(updateViewModelProvider.notifier).check();
+    final outcome = await ref.read(updateViewModelProvider.notifier).check();
     if (!mounted) return;
     if (outcome == UpdateCheckOutcome.updateAvailable) {
       final info = ref.read(updateViewModelProvider).availableUpdate;
@@ -134,8 +134,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       return;
     }
     _showSnack(
-      ref.read(updateViewModelProvider).error ??
-          'Unable to check for updates.',
+      ref.read(updateViewModelProvider).error ?? 'Unable to check for updates.',
     );
   }
 
@@ -154,6 +153,9 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     ref.listen(authViewModelProvider, (_, next) {
       _syncControllers(next.user);
     });
+    final isLoggedIn = ref.watch(
+      authViewModelProvider.select((viewModel) => viewModel.isLoggedIn),
+    );
     final user = ref.watch(
       authViewModelProvider.select((viewModel) => viewModel.user),
     );
@@ -166,6 +168,10 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     final isCheckingUpdate = ref.watch(
       updateViewModelProvider.select((viewModel) => viewModel.isChecking),
     );
+
+    if (!isLoggedIn) {
+      return _buildGuestView(context, isCheckingUpdate);
+    }
 
     return Scaffold(
       backgroundColor: context.colors.background,
@@ -229,13 +235,18 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                                 color: context.colors.accent,
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(Icons.check,
-                                  color: Colors.white, size: 10),
+                              child: const Icon(
+                                Icons.check,
+                                color: Colors.white,
+                                size: 10,
+                              ),
                             ),
                             const SizedBox(width: 6),
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 6, vertical: 2),
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
                                 color: context.colors.accentSurface,
                                 borderRadius: BorderRadius.circular(4),
@@ -322,72 +333,23 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     icon: Icons.bookmark_outline,
                     label: 'My Bookmarks',
                     onTap: () {
-                      Navigator.of(context)
-                          .popUntil((route) => route.isFirst);
+                      Navigator.of(context).popUntil((route) => route.isFirst);
                       ref.read(shellViewModelProvider.notifier).select(5);
                     },
                   ),
-                  Divider(
-                    height: 1,
-                    color: context.colors.border,
-                  ),
+                  Divider(height: 1, color: context.colors.border),
                   _buildActionTile(
                     icon: Icons.quiz_outlined,
                     label: 'Quiz Mode',
                     onTap: () {
-                      Navigator.of(context)
-                          .popUntil((route) => route.isFirst);
+                      Navigator.of(context).popUntil((route) => route.isFirst);
                       ref.read(shellViewModelProvider.notifier).select(6);
                     },
                   ),
-                  Divider(
-                    height: 1,
-                    color: context.colors.border,
-                  ),
-                  Builder(
-                    builder: (context) {
-                      final isDark = ref.watch(
-                        themeViewModelProvider.select(
-                          (viewModel) => viewModel.isDark,
-                        ),
-                      );
-                      final themeViewModel =
-                          ref.read(themeViewModelProvider.notifier);
-                      return _buildActionTile(
-                        icon: isDark
-                            ? Icons.dark_mode_outlined
-                            : Icons.light_mode_outlined,
-                        label: isDark ? 'Dark Mode' : 'Light Mode',
-                        trailing: Switch(
-                          value: isDark,
-                          activeThumbColor: context.colors.accent,
-                          onChanged: (_) => themeViewModel.toggle(),
-                        ),
-                        onTap: themeViewModel.toggle,
-                      );
-                    },
-                  ),
-                  Divider(
-                    height: 1,
-                    color: context.colors.border,
-                  ),
-                  _buildActionTile(
-                    icon: Icons.system_update_outlined,
-                    label: isCheckingUpdate
-                        ? 'Checking for Updates...'
-                        : 'Check for Updates',
-                    trailing: isCheckingUpdate
-                        ? SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: context.colors.accent,
-                            ),
-                          )
-                        : null,
-                    onTap: _checkForUpdates,
-                  ),
+                  Divider(height: 1, color: context.colors.border),
+                  _buildThemeActionTile(),
+                  Divider(height: 1, color: context.colors.border),
+                  _buildUpdateActionTile(isCheckingUpdate),
                 ],
               ),
             ),
@@ -471,8 +433,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
               width: double.infinity,
               height: 48,
               child: OutlinedButton(
-                onPressed:
-                    (isSaving || isLoggingOut) ? null : _handleLogout,
+                onPressed: (isSaving || isLoggingOut) ? null : _handleLogout,
                 style: OutlinedButton.styleFrom(
                   backgroundColor: context.colors.surfaceAlt,
                   foregroundColor: context.colors.accent,
@@ -493,8 +454,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     : Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.logout,
-                              size: 18, color: context.colors.accent),
+                          Icon(
+                            Icons.logout,
+                            size: 18,
+                            color: context.colors.accent,
+                          ),
                           SizedBox(width: 8),
                           Text(
                             'LOG OUT',
@@ -516,6 +480,258 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     );
   }
 
+  Widget _buildGuestView(BuildContext context, bool isCheckingUpdate) {
+    return Scaffold(
+      backgroundColor: context.colors.background,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          physics: const BouncingScrollPhysics(),
+          children: [
+            const HeaderSection(),
+            const SizedBox(height: 20),
+            _buildGuestProfileCard(),
+            const SizedBox(height: 28),
+            const SectionTitle(title: 'QUICK ACTIONS'),
+            const SizedBox(height: 12),
+            Container(
+              decoration: BoxDecoration(
+                color: context.colors.surface,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: context.colors.border),
+              ),
+              child: Column(
+                children: [
+                  _buildThemeActionTile(),
+                  Divider(height: 1, color: context.colors.border),
+                  _buildUpdateActionTile(isCheckingUpdate),
+                ],
+              ),
+            ),
+            const SizedBox(height: 28),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton(
+                onPressed: () => Navigator.of(context).pushNamed('/login'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: context.colors.accent,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                ),
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.login, size: 18),
+                    SizedBox(width: 8),
+                    Text(
+                      'LOGIN / REGISTER',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGuestProfileCard() {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: context.colors.border),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: context.colors.border,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Icon(
+              Icons.person,
+              color: context.colors.textFaint,
+              size: 28,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'GUEST',
+                  style: TextStyle(
+                    color: context.colors.text,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Sign in to access your account',
+                  style: TextStyle(
+                    color: context.colors.textMuted,
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(2),
+                      decoration: BoxDecoration(
+                        color: context.colors.accent,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.person_outline,
+                        color: Colors.white,
+                        size: 10,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: context.colors.accentSurface,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Text(
+                        'GUEST',
+                        style: TextStyle(
+                          color: context.colors.accent,
+                          fontSize: 9,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildThemeActionTile() {
+    return Builder(
+      builder: (context) {
+        final mode = ref.watch(
+          themeViewModelProvider.select((viewModel) => viewModel.mode),
+        );
+        final themeViewModel = ref.read(themeViewModelProvider.notifier);
+        return _buildActionTile(
+          icon: Icons.brightness_6_outlined,
+          label: 'Theme',
+          trailing: Container(
+            height: 32,
+            decoration: BoxDecoration(
+              color: context.colors.surfaceAlt,
+              borderRadius: BorderRadius.circular(6),
+              border: Border.all(color: context.colors.border),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildThemeOption(
+                  'Light',
+                  ThemeMode.light,
+                  mode,
+                  themeViewModel.setMode,
+                ),
+                Container(width: 1, height: 20, color: context.colors.border),
+                _buildThemeOption(
+                  'Dark',
+                  ThemeMode.dark,
+                  mode,
+                  themeViewModel.setMode,
+                ),
+                Container(width: 1, height: 20, color: context.colors.border),
+                _buildThemeOption(
+                  'Auto',
+                  ThemeMode.system,
+                  mode,
+                  themeViewModel.setMode,
+                ),
+              ],
+            ),
+          ),
+          onTap: () {},
+        );
+      },
+    );
+  }
+
+  Widget _buildThemeOption(
+    String label,
+    ThemeMode option,
+    ThemeMode current,
+    ValueChanged<ThemeMode> onSelected,
+  ) {
+    final isSelected = option == current;
+    return InkWell(
+      onTap: () => onSelected(option),
+      borderRadius: BorderRadius.circular(5),
+      child: Container(
+        height: 32,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+          color: isSelected ? context.colors.accent : Colors.transparent,
+          borderRadius: BorderRadius.circular(5),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            color: isSelected ? Colors.white : context.colors.textMuted,
+            fontSize: 11,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildUpdateActionTile(bool isCheckingUpdate) {
+    return _buildActionTile(
+      icon: Icons.system_update_outlined,
+      label: isCheckingUpdate ? 'Checking for Updates...' : 'Check for Updates',
+      trailing: isCheckingUpdate
+          ? SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: context.colors.accent,
+              ),
+            )
+          : null,
+      onTap: _checkForUpdates,
+    );
+  }
+
   Widget _buildActionTile({
     required IconData icon,
     required String label,
@@ -525,29 +741,32 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        child: Row(
-          children: [
-            Icon(icon, color: context.colors.textSoft, size: 20),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                label,
-                style: TextStyle(
-                  color: context.colors.text,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
+      child: SizedBox(
+        height: 56,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: Row(
+            children: [
+              Icon(icon, color: context.colors.textSoft, size: 20),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    color: context.colors.text,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
-            ),
-            trailing ??
-                Icon(
-                  Icons.chevron_right,
-                  color: context.colors.textFaint,
-                  size: 20,
-                ),
-          ],
+              trailing ??
+                  Icon(
+                    Icons.chevron_right,
+                    color: context.colors.textFaint,
+                    size: 20,
+                  ),
+            ],
+          ),
         ),
       ),
     );
