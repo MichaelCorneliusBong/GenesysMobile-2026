@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/archetype.dart';
-import '../providers/catalog_providers.dart';
+import '../viewmodels/catalog_view_models.dart';
 import '../widgets/archetype_card.dart';
 import '../widgets/async_states.dart';
 import '../widgets/skeleton.dart';
@@ -39,7 +39,7 @@ class _DecksPageState extends ConsumerState<DecksPage> {
 
   @override
   Widget build(BuildContext context) {
-    final archetypesAsync = ref.watch(archetypesProvider);
+    final archetypesAsync = ref.watch(archetypesViewModelProvider);
 
     return Scaffold(
       backgroundColor: context.colors.background,
@@ -48,8 +48,7 @@ class _DecksPageState extends ConsumerState<DecksPage> {
           color: context.colors.accent,
           backgroundColor: context.colors.surface,
           onRefresh: () async {
-            ref.invalidate(archetypesProvider);
-            await ref.read(archetypesProvider.future);
+            await ref.read(archetypesViewModelProvider.notifier).refresh();
           },
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -115,7 +114,8 @@ class _DecksPageState extends ConsumerState<DecksPage> {
                 loading: () => const SkeletonTileList(itemCount: 3),
                 error: (error, _) => ErrorStateCard(
                   message: errorMessage(error),
-                  onRetry: () => ref.invalidate(archetypesProvider),
+                  onRetry: () =>
+                      ref.read(archetypesViewModelProvider.notifier).retry(),
                 ),
                 data: (archetypes) {
                   final filtered = _filter(archetypes);
@@ -123,8 +123,7 @@ class _DecksPageState extends ConsumerState<DecksPage> {
                     return const EmptyListState(
                       icon: Icons.style_outlined,
                       title: 'NO ARCHETYPE FOUND',
-                      description:
-                          'No archetypes match your search.',
+                      description: 'No archetypes match your search.',
                     );
                   }
                   return Column(
@@ -144,9 +143,8 @@ class _DecksPageState extends ConsumerState<DecksPage> {
                           onViewDecks: () => Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => ArchetypeDetailPage(
-                                archetype: archetype,
-                              ),
+                              builder: (_) =>
+                                  ArchetypeDetailPage(archetype: archetype),
                             ),
                           ),
                         ),

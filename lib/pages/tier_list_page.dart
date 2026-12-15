@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../providers/catalog_providers.dart';
+import '../viewmodels/catalog_view_models.dart';
 import '../widgets/async_states.dart';
 import '../widgets/header_section.dart';
 import '../widgets/list_tiles.dart';
@@ -15,7 +15,7 @@ class TierListPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tierListsAsync = ref.watch(tierListsProvider);
+    final tierListsAsync = ref.watch(tierListsViewModelProvider);
 
     return Scaffold(
       backgroundColor: context.colors.background,
@@ -24,8 +24,7 @@ class TierListPage extends ConsumerWidget {
           color: context.colors.accent,
           backgroundColor: context.colors.surface,
           onRefresh: () async {
-            ref.invalidate(tierListsProvider);
-            await ref.read(tierListsProvider.future);
+            await ref.read(tierListsViewModelProvider.notifier).refresh();
           },
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -63,15 +62,15 @@ class TierListPage extends ConsumerWidget {
                 ),
                 error: (error, _) => ErrorStateCard(
                   message: errorMessage(error),
-                  onRetry: () => ref.invalidate(tierListsProvider),
+                  onRetry: () =>
+                      ref.read(tierListsViewModelProvider.notifier).retry(),
                 ),
                 data: (tierLists) {
                   if (tierLists.isEmpty) {
                     return const EmptyListState(
                       icon: Icons.military_tech_outlined,
                       title: 'NO TIER LIST AVAILABLE',
-                      description:
-                          'There are currently no published tier lists. Check back after the next tournament.',
+                      description: 'There are currently no published tier lists. Check back after the next tournament.',
                     );
                   }
                   return Column(

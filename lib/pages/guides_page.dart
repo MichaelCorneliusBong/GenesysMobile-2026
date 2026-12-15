@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../providers/catalog_providers.dart';
+import '../viewmodels/catalog_view_models.dart';
 import '../widgets/async_states.dart';
 import '../widgets/skeleton.dart';
 import '../widgets/header_section.dart';
@@ -16,7 +16,7 @@ class GuidesPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final guidesAsync = ref.watch(guidesProvider);
+    final guidesAsync = ref.watch(guidesViewModelProvider);
 
     return Scaffold(
       backgroundColor: context.colors.background,
@@ -25,8 +25,7 @@ class GuidesPage extends ConsumerWidget {
           color: context.colors.accent,
           backgroundColor: context.colors.surface,
           onRefresh: () async {
-            ref.invalidate(guidesProvider);
-            await ref.read(guidesProvider.future);
+            await ref.read(guidesViewModelProvider.notifier).refresh();
           },
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -60,15 +59,15 @@ class GuidesPage extends ConsumerWidget {
                 loading: () => const SkeletonTileList(itemCount: 3),
                 error: (error, _) => ErrorStateCard(
                   message: errorMessage(error),
-                  onRetry: () => ref.invalidate(guidesProvider),
+                  onRetry: () =>
+                      ref.read(guidesViewModelProvider.notifier).retry(),
                 ),
                 data: (guides) {
                   if (guides.isEmpty) {
                     return const EmptyListState(
                       icon: Icons.menu_book_outlined,
                       title: 'No Guides Available',
-                      description:
-                          'New strategic guides and articles will appear here soon.',
+                      description: 'New strategic guides and articles will appear here soon.',
                     );
                   }
                   return Column(

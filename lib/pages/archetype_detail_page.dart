@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/archetype.dart';
-import '../providers/catalog_providers.dart';
+import '../viewmodels/catalog_view_models.dart';
 import '../utils/text_utils.dart';
 import '../widgets/async_states.dart';
 import '../widgets/list_tiles.dart';
@@ -18,7 +18,7 @@ class ArchetypeDetailPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final decksAsync = ref.watch(decksProvider(archetype.slug));
+    final decksAsync = ref.watch(deckListViewModelProvider(archetype.slug));
 
     return Scaffold(
       backgroundColor: context.colors.background,
@@ -63,10 +63,7 @@ class ArchetypeDetailPage extends ConsumerWidget {
           const SizedBox(height: 6),
           Text(
             '${archetype.decksCount} deck lists registered',
-            style: TextStyle(
-              color: context.colors.textMuted,
-              fontSize: 11,
-            ),
+            style: TextStyle(color: context.colors.textMuted, fontSize: 11),
           ),
           if (archetype.description != null &&
               archetype.description!.isNotEmpty) ...[
@@ -92,21 +89,20 @@ class ArchetypeDetailPage extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           decksAsync.when(
-            loading: () => const LoadingBlock(
-              height: 200,
-              label: 'LOADING DECKS...',
-            ),
+            loading: () =>
+                const LoadingBlock(height: 200, label: 'LOADING DECKS...'),
             error: (error, _) => ErrorStateCard(
               message: errorMessage(error),
-              onRetry: () => ref.invalidate(decksProvider(archetype.slug)),
+              onRetry: () => ref
+                  .read(deckListViewModelProvider(archetype.slug).notifier)
+                  .retry(),
             ),
             data: (decks) {
               if (decks.isEmpty) {
                 return const EmptyListState(
                   icon: Icons.style_outlined,
                   title: 'NO ACTIVE DECKS',
-                  description:
-                      'No active decks for this archetype yet.',
+                  description: 'No active decks for this archetype yet.',
                 );
               }
               return Column(

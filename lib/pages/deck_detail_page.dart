@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/deck.dart';
-import '../providers/catalog_providers.dart';
+import '../viewmodels/catalog_view_models.dart';
 import '../utils/text_utils.dart';
 import '../widgets/async_states.dart';
 import '../widgets/html_content.dart';
@@ -18,21 +18,15 @@ class DeckDetailPage extends ConsumerStatefulWidget {
   final int deckId;
   final DeckModel? initialDeck;
 
-  const DeckDetailPage({
-    super.key,
-    required this.deckId,
-    this.initialDeck,
-  });
+  const DeckDetailPage({super.key, required this.deckId, this.initialDeck});
 
   @override
   ConsumerState<DeckDetailPage> createState() => _DeckDetailPageState();
 }
 
 class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
-  DeckBookmarkArgs get _bookmarkArgs => (
-        deckId: widget.deckId,
-        slug: widget.initialDeck?.slug,
-      );
+  DeckBookmarkArgs get _bookmarkArgs =>
+      (deckId: widget.deckId, slug: widget.initialDeck?.slug);
 
   Future<void> _toggleBookmark() async {
     final result = await ref
@@ -59,18 +53,16 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
 
   void _showSnack(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        duration: const Duration(seconds: 2),
-      ),
+      SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final deckAsync = ref.watch(deckDetailProvider(widget.deckId));
-    final bookmarkState =
-        ref.watch(deckBookmarkViewModelProvider(_bookmarkArgs)).valueOrNull;
+    final deckAsync = ref.watch(deckDetailViewModelProvider(widget.deckId));
+    final bookmarkState = ref
+        .watch(deckBookmarkViewModelProvider(_bookmarkArgs))
+        .valueOrNull;
     final bookmarked = bookmarkState?.bookmarked ?? false;
     final bookmarkBusy = bookmarkState?.busy ?? false;
 
@@ -118,7 +110,9 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
           padding: const EdgeInsets.all(16),
           child: ErrorStateCard(
             message: errorMessage(error),
-            onRetry: () => ref.invalidate(deckDetailProvider(widget.deckId)),
+            onRetry: () => ref
+                .read(deckDetailViewModelProvider(widget.deckId).notifier)
+                .retry(),
           ),
         ),
         data: (deck) {
@@ -129,8 +123,7 @@ class _DeckDetailPageState extends ConsumerState<DeckDetailPage> {
               child: EmptyListState(
                 icon: Icons.style_outlined,
                 title: 'DECK UNAVAILABLE',
-                description:
-                    'Deck not found or is not currently published.',
+                description: 'Deck not found or is not currently published.',
               ),
             );
           }
@@ -236,10 +229,7 @@ class _DeckBody extends StatelessWidget {
                     label: formatDate(deck.eventDate),
                   ),
                 if (deck.source != null)
-                  _MetaRow(
-                    icon: Icons.link,
-                    label: deck.source!,
-                  ),
+                  _MetaRow(icon: Icons.link, label: deck.source!),
               ],
             ),
           ),
@@ -265,8 +255,10 @@ class _DeckBody extends StatelessWidget {
         else
           ...roles.map((role) {
             final entries = deck.entriesFor(role);
-            final count =
-                entries.fold<int>(0, (sum, entry) => sum + entry.quantity);
+            final count = entries.fold<int>(
+              0,
+              (sum, entry) => sum + entry.quantity,
+            );
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -429,14 +421,15 @@ class _InfoChip extends StatelessWidget {
         color: highlight ? context.colors.goldSurface : context.colors.chip,
         borderRadius: BorderRadius.circular(4),
         border: highlight
-            ? Border.all(color: context.colors.goldBorder.withValues(alpha: 0.5))
+            ? Border.all(
+                color: context.colors.goldBorder.withValues(alpha: 0.5),
+              )
             : null,
       ),
       child: Text(
         label,
         style: TextStyle(
-          color:
-              highlight ? context.colors.gold : context.colors.textSoft,
+          color: highlight ? context.colors.gold : context.colors.textSoft,
           fontSize: 10,
           fontWeight: FontWeight.w700,
         ),

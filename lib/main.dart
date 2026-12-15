@@ -15,10 +15,11 @@ import 'viewmodels/theme_view_model.dart';
 import 'viewmodels/update_view_model.dart';
 import 'widgets/update_dialog.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   final container = ProviderContainer();
+  await container.read(themeViewModelProvider.notifier).load();
   unawaited(container.read(authViewModelProvider).initialize());
 
   runApp(
@@ -49,14 +50,13 @@ class _GenesysMetaAppState extends ConsumerState<GenesysMetaApp> {
 
   Future<void> _checkForUpdates() async {
     if (!mounted) return;
-    final outcome =
-        await ref.read(updateViewModelProvider.notifier).check(silent: true);
+    final outcome = await ref
+        .read(updateViewModelProvider.notifier)
+        .check(silent: true);
     if (!mounted || outcome != UpdateCheckOutcome.updateAvailable) return;
     final info = ref.read(updateViewModelProvider).availableUpdate;
     final navigatorContext = _navigatorKey.currentContext;
-    if (info == null ||
-        navigatorContext == null ||
-        !navigatorContext.mounted) {
+    if (info == null || navigatorContext == null || !navigatorContext.mounted) {
       return;
     }
     await showAppUpdateDialog(

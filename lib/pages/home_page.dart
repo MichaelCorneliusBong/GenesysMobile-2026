@@ -15,6 +15,7 @@ import 'guide_detail_page.dart';
 import 'tier_list_detail_page.dart';
 import '../theme/app_theme.dart';
 import '../viewmodels/error_message.dart';
+import '../viewmodels/catalog_view_models.dart';
 import '../viewmodels/auth_view_model.dart';
 import '../viewmodels/shell_view_model.dart';
 
@@ -23,9 +24,8 @@ class HomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final List<PlatformFeature> features =
-        ref.watch(platformFeaturesProvider);
-    final feed = ref.watch(homeFeedProvider);
+    final List<PlatformFeature> features = ref.watch(platformFeaturesProvider);
+    final feed = ref.watch(homeViewModelProvider);
     void goToTab(int index) =>
         ref.read(shellViewModelProvider.notifier).select(index);
 
@@ -36,8 +36,7 @@ class HomePage extends ConsumerWidget {
           color: context.colors.accent,
           backgroundColor: context.colors.surface,
           onRefresh: () async {
-            ref.invalidate(homeFeedProvider);
-            await ref.read(homeFeedProvider.future);
+            await ref.read(homeViewModelProvider.notifier).refresh();
           },
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(
@@ -59,7 +58,8 @@ class HomePage extends ConsumerWidget {
                 ),
                 error: (error, _) => ErrorStateCard(
                   message: errorMessage(error),
-                  onRetry: () => ref.invalidate(homeFeedProvider),
+                  onRetry: () =>
+                      ref.read(homeViewModelProvider.notifier).retry(),
                 ),
                 data: (data) => Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,8 +75,7 @@ class HomePage extends ConsumerWidget {
                       const EmptyListState(
                         icon: Icons.military_tech_outlined,
                         title: 'NO ACTIVE TIER LIST',
-                        description:
-                            'No tier lists published at this time.',
+                        description: 'No tier lists published at this time.',
                       )
                     else
                       TierListCard(
@@ -232,9 +231,9 @@ class HomePage extends ConsumerWidget {
     } else if (feature.id == 'format_guides') {
       shell.select(4);
     } else if (feature.id == 'knowledge_quiz') {
-      final isLoggedIn =
-          ref.read(authViewModelProvider.select((viewModel) =>
-              viewModel.isLoggedIn));
+      final isLoggedIn = ref.read(
+        authViewModelProvider.select((viewModel) => viewModel.isLoggedIn),
+      );
       if (isLoggedIn) {
         Navigator.of(context).popUntil((route) => route.isFirst);
         shell.select(6);

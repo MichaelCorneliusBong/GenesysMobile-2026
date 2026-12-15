@@ -45,5 +45,5 @@ class ThemeViewModel extends ChangeNotifier {
 }
 
 final themeViewModelProvider = ChangeNotifierProvider<ThemeViewModel>((ref) {
-  return ThemeViewModel()..load();
+  return ThemeViewModel();
 });

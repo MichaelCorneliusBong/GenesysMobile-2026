@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../providers/catalog_providers.dart';
+import '../viewmodels/catalog_view_models.dart';
 import '../widgets/async_states.dart';
 import '../widgets/skeleton.dart';
 import '../widgets/header_section.dart';
@@ -16,7 +16,7 @@ class ArticlesPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final articlesAsync = ref.watch(articlesProvider);
+    final articlesAsync = ref.watch(articlesViewModelProvider);
 
     return Scaffold(
       backgroundColor: context.colors.background,
@@ -25,8 +25,7 @@ class ArticlesPage extends ConsumerWidget {
           color: context.colors.accent,
           backgroundColor: context.colors.surface,
           onRefresh: () async {
-            ref.invalidate(articlesProvider);
-            await ref.read(articlesProvider.future);
+            await ref.read(articlesViewModelProvider.notifier).refresh();
           },
           child: ListView(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -60,7 +59,8 @@ class ArticlesPage extends ConsumerWidget {
                 loading: () => const SkeletonTileList(itemCount: 3),
                 error: (error, _) => ErrorStateCard(
                   message: errorMessage(error),
-                  onRetry: () => ref.invalidate(articlesProvider),
+                  onRetry: () =>
+                      ref.read(articlesViewModelProvider.notifier).retry(),
                 ),
                 data: (articles) {
                   if (articles.isEmpty) {

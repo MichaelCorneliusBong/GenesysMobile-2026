@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/article.dart';
-import '../providers/catalog_providers.dart';
+import '../viewmodels/catalog_view_models.dart';
 import '../utils/text_utils.dart';
 import '../widgets/async_states.dart';
 import '../widgets/html_content.dart';
@@ -14,15 +14,11 @@ class ArticleDetailPage extends ConsumerWidget {
   final String slug;
   final ArticleModel? initialArticle;
 
-  const ArticleDetailPage({
-    super.key,
-    required this.slug,
-    this.initialArticle,
-  });
+  const ArticleDetailPage({super.key, required this.slug, this.initialArticle});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final articleAsync = ref.watch(articleDetailProvider(slug));
+    final articleAsync = ref.watch(articleDetailViewModelProvider(slug));
 
     return Scaffold(
       backgroundColor: context.colors.background,
@@ -47,7 +43,8 @@ class ArticleDetailPage extends ConsumerWidget {
           padding: const EdgeInsets.all(16),
           child: ErrorStateCard(
             message: errorMessage(error),
-            onRetry: () => ref.invalidate(articleDetailProvider(slug)),
+            onRetry: () =>
+                ref.read(articleDetailViewModelProvider(slug).notifier).retry(),
           ),
         ),
         data: (article) {
@@ -58,8 +55,7 @@ class ArticleDetailPage extends ConsumerWidget {
               child: EmptyListState(
                 icon: Icons.article_outlined,
                 title: 'ARTICLE UNAVAILABLE',
-                description:
-                    'Article not found or not yet published.',
+                description: 'Article not found or not yet published.',
               ),
             );
           }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/guide.dart';
-import '../providers/catalog_providers.dart';
+import '../viewmodels/catalog_view_models.dart';
 import '../utils/text_utils.dart';
 import '../widgets/async_states.dart';
 import '../widgets/html_content.dart';
@@ -13,15 +13,11 @@ class GuideDetailPage extends ConsumerWidget {
   final String slug;
   final GuideModel? initialGuide;
 
-  const GuideDetailPage({
-    super.key,
-    required this.slug,
-    this.initialGuide,
-  });
+  const GuideDetailPage({super.key, required this.slug, this.initialGuide});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final guideAsync = ref.watch(guideDetailProvider(slug));
+    final guideAsync = ref.watch(guideDetailViewModelProvider(slug));
 
     return Scaffold(
       backgroundColor: context.colors.background,
@@ -46,7 +42,8 @@ class GuideDetailPage extends ConsumerWidget {
           padding: const EdgeInsets.all(16),
           child: ErrorStateCard(
             message: errorMessage(error),
-            onRetry: () => ref.invalidate(guideDetailProvider(slug)),
+            onRetry: () =>
+                ref.read(guideDetailViewModelProvider(slug).notifier).retry(),
           ),
         ),
         data: (guide) {

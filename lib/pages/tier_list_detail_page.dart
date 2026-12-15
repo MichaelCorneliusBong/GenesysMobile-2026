@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/tier_list.dart';
-import '../providers/catalog_providers.dart';
+import '../viewmodels/catalog_view_models.dart';
 import '../utils/text_utils.dart';
 import '../widgets/async_states.dart';
 import '../widgets/list_tiles.dart';
@@ -25,7 +25,9 @@ class TierListDetailPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tierListAsync = ref.watch(tierListDetailProvider(tierListId));
+    final tierListAsync = ref.watch(
+      tierListDetailViewModelProvider(tierListId),
+    );
 
     return Scaffold(
       backgroundColor: context.colors.background,
@@ -50,7 +52,9 @@ class TierListDetailPage extends ConsumerWidget {
           padding: const EdgeInsets.all(16),
           child: ErrorStateCard(
             message: errorMessage(error),
-            onRetry: () => ref.invalidate(tierListDetailProvider(tierListId)),
+            onRetry: () => ref
+                .read(tierListDetailViewModelProvider(tierListId).notifier)
+                .retry(),
           ),
         ),
         data: (tierList) {
@@ -61,8 +65,7 @@ class TierListDetailPage extends ConsumerWidget {
               child: EmptyListState(
                 icon: Icons.military_tech_outlined,
                 title: 'TIER LIST UNAVAILABLE',
-                description:
-                    'Tier list not found or not yet published.',
+                description: 'Tier list not found or not yet published.',
               ),
             );
           }
@@ -135,8 +138,8 @@ class _TierListBody extends StatelessWidget {
         else
           ...tierList.tiers.map((tier) {
             final items = tierList.itemsInTier(tier);
-            final color = TierListDetailPage.tierColors[tier] ??
-                const Color(0xFF6B7280);
+            final color =
+                TierListDetailPage.tierColors[tier] ?? const Color(0xFF6B7280);
             return Container(
               margin: const EdgeInsets.only(bottom: 14),
               decoration: BoxDecoration(
@@ -209,12 +212,12 @@ class _TierListBody extends StatelessWidget {
                       onTap: archetype == null
                           ? null
                           : () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) =>
-                                      ArchetypeDetailPage(archetype: archetype),
-                                ),
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    ArchetypeDetailPage(archetype: archetype),
                               ),
+                            ),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 14,
@@ -232,7 +235,8 @@ class _TierListBody extends StatelessWidget {
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(3),
                                 child: NetworkArt(
-                                  url: item.featuredCard?.imageLink ??
+                                  url:
+                                      item.featuredCard?.imageLink ??
                                       archetype?.imageLink,
                                   fit: BoxFit.contain,
                                   iconSize: 12,

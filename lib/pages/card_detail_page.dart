@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/card.dart';
-import '../providers/catalog_providers.dart';
+import '../viewmodels/catalog_view_models.dart';
 import '../widgets/async_states.dart';
 import '../widgets/html_content.dart';
 import '../widgets/list_tiles.dart';
@@ -15,15 +15,11 @@ class CardDetailPage extends ConsumerWidget {
   final int cardId;
   final CardModel? initialCard;
 
-  const CardDetailPage({
-    super.key,
-    required this.cardId,
-    this.initialCard,
-  });
+  const CardDetailPage({super.key, required this.cardId, this.initialCard});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final cardAsync = ref.watch(cardDetailProvider(cardId));
+    final cardAsync = ref.watch(cardDetailViewModelProvider(cardId));
 
     return Scaffold(
       backgroundColor: context.colors.background,
@@ -41,12 +37,14 @@ class CardDetailPage extends ConsumerWidget {
         ),
       ),
       body: cardAsync.when(
-        loading: () => const LoadingBlock(height: 320, label: 'LOADING CARD...'),
+        loading: () =>
+            const LoadingBlock(height: 320, label: 'LOADING CARD...'),
         error: (error, _) => Padding(
           padding: const EdgeInsets.all(16),
           child: ErrorStateCard(
             message: errorMessage(error),
-            onRetry: () => ref.invalidate(cardDetailProvider(cardId)),
+            onRetry: () =>
+                ref.read(cardDetailViewModelProvider(cardId).notifier).retry(),
           ),
         ),
         data: (card) {
@@ -75,7 +73,7 @@ class _CardDetailBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final synergy = ref.watch(cardSynergyProvider(card.id));
+    final synergy = ref.watch(cardSynergyViewModelProvider(card.id));
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
@@ -131,10 +129,7 @@ class _CardDetailBody extends ConsumerWidget {
             Expanded(
               child: Text(
                 card.type,
-                style: TextStyle(
-                  color: context.colors.textMuted,
-                  fontSize: 12,
-                ),
+                style: TextStyle(color: context.colors.textMuted, fontSize: 12),
               ),
             ),
           ],
@@ -163,7 +158,9 @@ class _CardDetailBody extends ConsumerWidget {
           loading: () => const LoadingBlock(height: 120),
           error: (error, _) => ErrorStateCard(
             message: errorMessage(error),
-            onRetry: () => ref.invalidate(cardSynergyProvider(card.id)),
+            onRetry: () => ref
+                .read(cardSynergyViewModelProvider(card.id).notifier)
+                .retry(),
           ),
           data: (items) {
             if (items.isEmpty) {
@@ -200,8 +197,7 @@ class _CardDetailBody extends ConsumerWidget {
                             decoration: BoxDecoration(
                               color: context.colors.surface,
                               borderRadius: BorderRadius.circular(6),
-                              border:
-                                  Border.all(color: context.colors.border),
+                              border: Border.all(color: context.colors.border),
                             ),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(6),
@@ -251,10 +247,8 @@ class _CardDetailBody extends ConsumerWidget {
               onTap: () => Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => DeckDetailPage(
-                    deckId: deck.id,
-                    initialDeck: deck,
-                  ),
+                  builder: (_) =>
+                      DeckDetailPage(deckId: deck.id, initialDeck: deck),
                 ),
               ),
             ),
